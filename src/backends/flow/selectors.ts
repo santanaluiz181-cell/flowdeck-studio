@@ -25,6 +25,10 @@ export const FLOW_SELECTORS = {
         build: (r) => r.getByRole("button", { name: "Account details" }),
       },
       {
+        label: "css .header-user-button",
+        build: (r) => r.locator(".header-user-button"),
+      },
+      {
         label: 'role=button[name=/account details|google account/i]',
         build: (r) => r.getByRole("button", { name: /account details|google account/i }),
       },
@@ -35,7 +39,7 @@ export const FLOW_SELECTORS = {
     ],
   },
   creditsLink: {
-    description: "Credits balance link inside account panel",
+    description: "Credits balance link or label inside account panel",
     scope: "overlay",
     required: true,
     strategies: [
@@ -44,8 +48,12 @@ export const FLOW_SELECTORS = {
         build: (r) => r.getByRole("link", { name: /Google Flow credits/i }),
       },
       {
-        label: 'role=link[name=/\bcredits?\b/i]',
+        label: 'role=link[name=/\\bcredits?\\b/i]',
         build: (r) => r.getByRole("link", { name: /\bcredits?\b/i }),
+      },
+      {
+        label: "css .cdk-overlay-pane text=/Google Flow credits/i",
+        build: (r) => r.locator(".cdk-overlay-pane", { hasText: /Google Flow credits/i }),
       },
     ],
   },
@@ -445,6 +453,18 @@ export async function runSelectorDoctor(page: Page): Promise<DoctorReport> {
     : inProject
       ? "project"
       : "home";
+
+  // On the Flow home page, switch to the Projects tab (0 credits) so "New project" is rendered.
+  if (context === "home") {
+    const projectsTab = await locateFirst(page, "projectsTab", { timeoutMs: 1200 });
+    if (projectsTab) {
+      const selected = await projectsTab.locator.getAttribute("aria-selected").catch(() => "false");
+      if (selected !== "true") {
+        await projectsTab.locator.click().catch(() => undefined);
+        await page.waitForTimeout(800);
+      }
+    }
+  }
 
   const selectors: DoctorSelectorResult[] = [];
   const missingRequired: SelectorKey[] = [];

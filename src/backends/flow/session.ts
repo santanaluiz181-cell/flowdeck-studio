@@ -7,10 +7,26 @@ import { locateFirst } from "./selectors.js";
 
 export function parseCreditsText(text: string | null | undefined): number | null {
   if (!text) return null;
+  const labeled = text.match(/(\d[\d,]*)\s+Google Flow credits/i);
+  if (labeled) {
+    const value = Number.parseInt(labeled[1].replace(/,/g, ""), 10);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  }
+  const anyCredits = text.match(/(\d[\d,]*)\s+credits?\b/i);
+  if (anyCredits) {
+    const value = Number.parseInt(anyCredits[1].replace(/,/g, ""), 10);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  }
   const cleaned = text.replace(/[^\d]/g, "");
   if (!cleaned) return null;
   const value = Number.parseInt(cleaned, 10);
   return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+export function parsePlanFromPanelText(text: string | null | undefined): string | undefined {
+  if (!text) return undefined;
+  const match = text.match(/\b(ULTRA|PRO|PLUS|FREE)\b/i);
+  return match ? `Google AI ${match[1].toUpperCase()}` : undefined;
 }
 
 export async function checkForChallenge(page: Page): Promise<void> {
@@ -67,11 +83,12 @@ export async function closeWhatsNew(page: Page): Promise<void> {
 
 export async function dismissOverlays(page: Page): Promise<void> {
   await closeWhatsNew(page).catch(() => undefined);
-  await page.keyboard.press("Escape").catch(() => undefined);
-  const closeBtn = await locateFirst(page, "closeAccountPanel", { timeoutMs: 250 });
+  const closeBtn = await locateFirst(page, "closeAccountPanel", { timeoutMs: 400 });
   if (closeBtn) {
     await closeBtn.locator.click().catch(() => undefined);
+    await page.waitForTimeout(150);
   }
+  await page.keyboard.press("Escape").catch(() => undefined);
   const backdrop = page.locator(".cdk-overlay-backdrop.cdk-overlay-backdrop-showing").first();
   if (await backdrop.isVisible().catch(() => false)) {
     await backdrop.click({ position: { x: 4, y: 4 } }).catch(() => undefined);
@@ -82,26 +99,48 @@ export async function readCredits(page: Page): Promise<{ plan?: string; credits:
   await dismissOverlays(page);
   await scrollToTop(page);
 
-  const accountBtn = await locateFirst(page, "accountDetails", { timeoutMs: 1200 });
+  const accountBtn = await locateFirst(page, "accountDetails", { timeoutMs: 1500 });
   if (!accountBtn) {
     return { credits: null };
   }
 
   let plan: string | undefined;
   try {
-    const txt = (await accountBtn.locator.innerText()).trim();
-    plan = txt.split("\n").map((l) => l.trim()).find(Boolean);
+    const txt = (await accountBtn.locator.innerText({ timeout: 2000 })).trim();
+    plan = parsePlanFromPanelText(txt) ?? txt.split("\n").map((l) => l.trim()).find(Boolean);
   } catch {
     // ignore
   }
 
-  await accountBtn.locator.click();
+  if (accountBtn.label === "css .header-user-button") {
+    const box = await accountBtn.locator.boundingBox().catch(() => null);
+    if (box && box.width > 40) {
+      await accountBtn.locator.click({
+        position: { x: Math.max(4, box.width - 20), y: box.height / 2 },
+        timeout: 5000,
+      });
+    } else {
+      await accountBtn.locator.click({ timeout: 5000 });
+    }
+  } else {
+    await accountBtn.locator.click({ timeout: 5000 });
+  }
   let credits: number | null = null;
   try {
-    const link = await locateFirst(page, "creditsLink", { timeoutMs: 5000 });
-    if (link) {
-      const raw = await link.locator.innerText();
-      credits = parseCreditsText(raw);
+    const pane = page.locator(".cdk-overlay-pane", { hasText: /credits?/i }).first();
+    await pane.waitFor({ state: "visible", timeout: 4000 }).catch(() => undefined);
+    const panelText = (await pane.innerText({ timeout: 2000 }).catch(() => "")).trim();
+    if (panelText) {
+      credits = parseCreditsText(panelText);
+      plan = parsePlanFromPanelText(panelText) ?? plan;
+    }
+    if (credits === null) {
+      const link = await locateFirst(page, "creditsLink", { timeoutMs: 1500 });
+      if (link) {
+        const raw = await link.locator.innerText({ timeout: 1500 }).catch(() => "");
+        credits = parseCreditsText(raw);
+        plan = parsePlanFromPanelText(raw) ?? plan;
+      }
     }
   } finally {
     await dismissOverlays(page);

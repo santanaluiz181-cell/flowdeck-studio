@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { inEnglish } from "../src/backends/flow/chrome.js";
 import { FLOW_SELECTORS, type SelectorKey } from "../src/backends/flow/selectors.js";
-import { parseCreditsText } from "../src/backends/flow/session.js";
+import { parseCreditsText, parsePlanFromPanelText } from "../src/backends/flow/session.js";
 import { parseQuoteCredits } from "../src/backends/flow/quote.js";
 import { detectMediaFormat } from "../src/backends/flow/download.js";
 import { assertWithinCreditLimit, CreditLimitExceededError } from "../src/backends/credit-guard.js";
@@ -26,11 +26,15 @@ describe("Flow driver helpers (Phase 2)", () => {
     }
   });
 
-  it("parses Flow account credits text safely", () => {
+  it("parses Flow account credits and plan text safely", () => {
     expect(parseCreditsText("Google Flow credits: 1,250")).toBe(1250);
+    expect(parseCreditsText("PRO Switch account 1,050 Google Flow credits Resets Jan 15 at 4:35 PM")).toBe(1050);
     expect(parseCreditsText("0 credits")).toBe(0);
     expect(parseCreditsText("no numbers here")).toBeNull();
     expect(parseCreditsText(null)).toBeNull();
+    expect(parsePlanFromPanelText("User Name PRO 1,050 Google Flow credits")).toBe("Google AI PRO");
+    expect(parsePlanFromPanelText("ULTRA plan active")).toBe("Google AI ULTRA");
+    expect(parsePlanFromPanelText("no plan here")).toBeUndefined();
   });
 
   it("parses Flow composer credit quote and enforces credit guard", () => {
