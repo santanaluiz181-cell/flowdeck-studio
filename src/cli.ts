@@ -3,6 +3,7 @@ import { createAppContext } from "./context.js";
 import { startStdioServer } from "./server.js";
 import { runStatus } from "./tools/status.js";
 import { runLogin } from "./tools/login.js";
+import { disconnectCachedBrowsers } from "./backends/flow/chrome.js";
 
 function parseArgs(argv: string[]) {
   const command = argv[0] && !argv[0].startsWith("-") ? argv[0] : "serve";
@@ -46,36 +47,48 @@ async function main() {
   const ctx = createAppContext();
 
   if (command === "status") {
-    const res = await runStatus(ctx);
-    if (asJson) {
-      process.stdout.write(JSON.stringify(res.structuredContent, null, 2) + "\n");
-    } else {
-      process.stdout.write(res.content[0].text + "\n");
+    try {
+      const res = await runStatus(ctx);
+      if (asJson) {
+        process.stdout.write(JSON.stringify(res.structuredContent, null, 2) + "\n");
+      } else {
+        process.stdout.write(res.content[0].text + "\n");
+      }
+    } finally {
+      await disconnectCachedBrowsers();
     }
     return;
   }
 
   if (command === "login") {
-    const res = await runLogin(ctx);
-    if (asJson) {
-      process.stdout.write(JSON.stringify(res.structuredContent, null, 2) + "\n");
-    } else {
-      process.stdout.write(res.content[0].text + "\n");
+    try {
+      const res = await runLogin(ctx);
+      if (asJson) {
+        process.stdout.write(JSON.stringify(res.structuredContent, null, 2) + "\n");
+      } else {
+        process.stdout.write(res.content[0].text + "\n");
+      }
+    } finally {
+      await disconnectCachedBrowsers();
     }
     return;
   }
 
   if (command === "doctor") {
-    const report = await ctx.flowBackend.runDoctor();
-    const payload = {
-      chromeDetected: Boolean(ctx.config.chromePath || ctx.config.cdpUrl),
-      chromePath: ctx.config.chromePath ?? null,
-      homeDir: ctx.config.homeDir,
-      ...report,
-    };
-    process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
-    if (!report.ok) {
-      process.exitCode = 1;
+    try {
+      const report = await ctx.flowBackend.runDoctor();
+      const payload = {
+        chromeDetected: Boolean(ctx.config.chromePath || ctx.config.cdpUrl),
+        chromePath: ctx.config.chromePath ?? null,
+        homeDir: ctx.config.homeDir,
+        ...report,
+      };
+      process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
+      if (!report.ok) {
+        process.exitCode = 1;
+      }
+    } finally {
+      await disconnectCachedBrowsers();
     }
     return;
   }

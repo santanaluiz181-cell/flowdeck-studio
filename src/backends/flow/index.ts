@@ -100,6 +100,9 @@ export class FlowBackend implements GenerationBackend {
       launchIfClosed: true,
       bringToFront: true,
     });
+    // Wait briefly so flow.google.com finishes any redirect to /about when signed out.
+    await page.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => undefined);
+    await page.waitForTimeout(800);
     const state = await getFlowState(page, true).catch(() => ({
       signedIn: false,
       inProject: false,

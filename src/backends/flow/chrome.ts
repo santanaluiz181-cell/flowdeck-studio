@@ -132,6 +132,12 @@ export async function ensureEnglish(page: Page): Promise<void> {
   }
 }
 
+export async function disconnectCachedBrowsers(): Promise<void> {
+  const all = Array.from(cachedBrowsers.values());
+  cachedBrowsers.clear();
+  await Promise.all(all.map((b) => b.close().catch(() => undefined)));
+}
+
 export async function getFlowPage(
   config: FlowDeckConfig,
   opts: { launchIfClosed?: boolean; bringToFront?: boolean } = {},
@@ -148,10 +154,12 @@ export async function getFlowPage(
   let page: Page;
   if (existing) {
     page = existing;
+    await page.waitForLoadState("domcontentloaded", { timeout: 10_000 }).catch(() => undefined);
     await ensureEnglish(page);
   } else {
     page = await context.newPage();
     await page.goto(inEnglish(FLOW_URL), { waitUntil: "domcontentloaded" });
+    await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => undefined);
     await ensureEnglish(page);
   }
 
