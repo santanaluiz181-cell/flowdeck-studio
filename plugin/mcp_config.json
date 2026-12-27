@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "gemflow": {
+      "command": "node",
+      "args": ["E:\\GemFlow\\dist\\server.js"],
+      "env": {
+        "GEMFLOW_HOME": "E:\\GemFlow-data"
+      }
+    }
+  }
+}

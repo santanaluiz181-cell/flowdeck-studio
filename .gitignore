@@ -1,0 +1,10 @@
+node_modules/
+dist/
+_ref/
+*.log
+*.tgz
+.env
+.env.*
+chrome-profile/
+outputs/
+jobs.json

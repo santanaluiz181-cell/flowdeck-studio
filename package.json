@@ -1,0 +1,45 @@
+{
+  "name": "gemflow-mcp",
+  "version": "0.1.0",
+  "description": "MCP App server + CLI for Google Flow (Veo, Omni, Nano Banana) and Gemini API with inline interactive gallery UI.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "gemflow": "./dist/cli.js"
+  },
+  "main": "./dist/server.js",
+  "files": [
+    "dist",
+    "plugin",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "DISCLAIMER.md"
+  ],
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "build:server": "tsc -p tsconfig.json",
+    "build:app": "vite build",
+    "build": "npm run build:server && npm run build:app",
+    "dev:app": "vite build --watch",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0",
+    "@modelcontextprotocol/ext-apps": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "playwright-core": "^1.50.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.0",
+    "vite-plugin-singlefile": "^2.1.0",
+    "vitest": "^3.0.0"
+  }
+}
