@@ -66,15 +66,17 @@ async function main() {
   }
 
   if (command === "doctor") {
-    const report = {
+    const report = await ctx.flowBackend.runDoctor();
+    const payload = {
       chromeDetected: Boolean(ctx.config.chromePath || ctx.config.cdpUrl),
       chromePath: ctx.config.chromePath ?? null,
       homeDir: ctx.config.homeDir,
-      cdpPort: ctx.config.cdpPort,
-      selectors: "Phase 2 will validate live Flow UI selectors against the signed-in page.",
-      ok: Boolean(ctx.config.chromePath || ctx.config.cdpUrl),
+      ...report,
     };
-    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
+    if (!report.ok) {
+      process.exitCode = 1;
+    }
     return;
   }
 

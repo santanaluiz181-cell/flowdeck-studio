@@ -1,23 +1,27 @@
+import { PACKAGE_VERSION } from "../config.js";
 import type { AppContext } from "../context.js";
 
 export async function runLogin(ctx: AppContext) {
+  const loginRes = await ctx.flowBackend.openLoginWindow();
   const backends = await ctx.registry.statusAll();
-  const hasChrome = Boolean(ctx.config.chromePath || ctx.config.cdpUrl);
-  const msg = hasChrome
-    ? `Google Chrome detected (${ctx.config.chromePath ?? ctx.config.cdpUrl}). Dedicated profile: ${ctx.config.chromeProfileDir}. Phase 2 connects the interactive login window; until then, test the UI with backend="mock".`
-    : "Google Chrome was not detected on this system. Install Chrome or set GEMFLOW_CHROME / GEMFLOW_CDP_URL.";
+  const library = await ctx.library.list(1);
 
   return {
-    content: [{ type: "text" as const, text: msg }],
+    content: [{ type: "text" as const, text: loginRes.message }],
     structuredContent: {
       kind: "status" as const,
-      version: "0.1.0",
+      version: PACKAGE_VERSION,
       homeDir: ctx.config.homeDir,
       outputsDir: ctx.config.outputsDir,
       cdpPort: ctx.config.cdpPort,
-      chromeDetected: hasChrome,
+      chromeDetected: Boolean(ctx.config.chromePath || ctx.config.cdpUrl),
       chromePath: ctx.config.chromePath ?? null,
-      loginInstruction: msg,
+      totalMediaItems: library.total,
+      defaultLimits: {
+        imageMaxCredits: ctx.config.defaultImageMaxCredits,
+        videoMaxCredits: ctx.config.defaultVideoMaxCredits,
+      },
+      loginInstruction: loginRes.message,
       backends,
     },
   };
