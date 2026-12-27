@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FlowDeck — Google Flow &amp; Gemini API direto na conversa</title>
+    <meta
+      name="description"
+      content="Servidor MCP App + CLI open-source para gerar imagens e vídeos com Google Flow e Gemini API. Sem AI slop, sem token reCAPTCHA, com credit guard."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='4' width='28' height='24' rx='4' fill='%23F6F2E7' stroke='%23171614' stroke-width='3'/%3E%3Cpath d='M12 10 L23 16 L12 22 Z' fill='%23D93829'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="paper-stage" aria-hidden="true"></div>
+    <div class="margin-rule" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./" aria-label="FlowDeck início">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-word">FlowDeck<span class="dot">.</span></span>
+          <span class="brand-tag">v0.1.0</span>
+        </a>
+        <nav class="site-nav" aria-label="Navegação principal">
+          <a href="#instalar">Instalar</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#caderno">Ferramentas</a>
+          <a href="#seguranca">Segurança</a>
+          <a
+            class="nav-gh"
+            href="https://github.com/santanaluiz181-cell/flowdeck-studio"
+            target="_blank"
+            rel="noreferrer"
+            >GitHub ↗</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- HERO ASSIMÉTRICO (CADERNO ABERTO) -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="marker-pill">MCP App + CLI</span>
+            <span>feito pra usar de verdade</span>
+          </p>
+
+          <h1 id="hero-title" class="hero-title">
+            Gera imagem e vídeo do
+            <span class="scribble-wrap">
+              Google Flow
+              <svg class="scribble-underline" viewBox="0 0 260 18" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  d="M3 12 C48 4, 92 15, 142 7 C185 1, 224 14, 257 8"
+                  fill="none"
+                  stroke="#D93829"
+                  stroke-width="4.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            direto na conversa.
+          </h1>
+
+          <p class="hero-lead">
+            Cola o comando no Antigravity, Claude, Cursor ou VS Code. Galeria, progresso e player
+            aparecem dentro do chat — sem mexer em token de reCAPTCHA e com trava de créditos.
+          </p>
+
+          <div class="cmd-strip" role="group" aria-label="Comando rápido">
+            <code id="hero-cmd">npx -y flowdeck-studio setup --client all</code>
+            <button
+              type="button"
+              class="copy-btn"
+              data-copy-target="hero-cmd"
+              aria-label="Copiar comando rápido"
+            >
+              copiar
+            </button>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#instalar" class="btn-crayon">Instalar no meu cliente</a>
+            <a
+              href="https://github.com/santanaluiz181-cell/flowdeck-studio"
+              class="btn-ink-outline"
+              target="_blank"
+              rel="noreferrer"
+              >Ver código no GitHub</a
+            >
+          </div>
+
+          <p class="hero-footnote">
+            Node.js 20.11+ · Chrome local pro backend <code>flow</code> · <code>GEMINI_API_KEY</code> opcional · MIT
+          </p>
+        </div>
+
+        <div class="hero-mascots" aria-label="Mascotes interativos Klak e Pisca">
+          <button
+            type="button"
+            class="polaroid polaroid-klak"
+            data-mascot="klak"
+            aria-label="Clique no Klak para falar"
+          >
+            <span class="tape tape-top" aria-hidden="true"></span>
+            <span class="speech-bubble" id="bubble-klak" hidden>KLAK!</span>
+            <img
+              src="assets/klak-blink.gif"
+              width="240"
+              height="240"
+              alt="Klak, claquete torta desenhada com giz de cera piscando em stop-motion 3 FPS"
+            />
+            <span class="polaroid-caption">Klak · 3 fps</span>
+          </button>
+
+          <button
+            type="button"
+            class="polaroid polaroid-pisca"
+            data-mascot="pisca"
+            aria-label="Clique no Pisca para falar"
+          >
+            <span class="tape tape-top tape-alt" aria-hidden="true"></span>
+            <span class="speech-bubble speech-red" id="bubble-pisca" hidden>REC ●</span>
+            <img
+              src="assets/pisca-dance.gif"
+              width="240"
+              height="240"
+              alt="Pisca, projetor caixa de sapato desenhado com giz de cera dançando em stop-motion 3 FPS"
+            />
+            <span class="polaroid-caption">Pisca · 3 fps</span>
+          </button>
+
+          <svg class="doodle-arrow-note" viewBox="0 0 110 50" aria-hidden="true">
+            <path d="M12 38 C32 8, 72 8, 92 26" fill="none" stroke="#4B473F" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4" />
+            <path d="M84 26 L94 28 L91 18" fill="none" stroke="#4B473F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="mascot-hint">clica neles!</span>
+        </div>
+      </section>
+
+      <!-- CONFIGURADOR COM ABAS DE FICHA -->
+      <section id="instalar" class="section-block" aria-labelledby="setup-title">
+        <div class="section-head">
+          <h2 id="setup-title">Colar no seu cliente em 10 segundos</h2>
+          <p class="section-sub">
+            Escolhe a ficha aí embaixo. São os mesmos snippets gerados pelo
+            <code>flowdeck setup</code>.
+          </p>
+        </div>
+
+        <div class="index-folder">
+          <div class="index-tabs" role="tablist" aria-label="Clientes MCP">
+            <button role="tab" type="button" class="tab-btn is-active" aria-selected="true" aria-controls="panel-snippet" data-client="antigravity">
+              Antigravity
+            </button>
+            <button role="tab" type="button" class="tab-btn" aria-selected="false" aria-controls="panel-snippet" data-client="claudeDesktop">
+              Claude Desktop
+            </button>
+            <button role="tab" type="button" class="tab-btn" aria-selected="false" aria-controls="panel-snippet" data-client="claudeCode">
+              Claude Code
+            </button>
+            <button role="tab" type="button" class="tab-btn" aria-selected="false" aria-controls="panel-snippet" data-client="cursor">
+              Cursor
+            </button>
+            <button role="tab" type="button" class="tab-btn" aria-selected="false" aria-controls="panel-snippet" data-client="vscode">
+              VS Code
+            </button>
+          </div>
+
+          <div id="panel-snippet" role="tabpanel" class="snippet-sheet">
+            <div class="snippet-meta">
+              <span id="snippet-path" class="snippet-path">~/.gemini/config/plugins/flowdeck/mcp_config.json</span>
+              <button
+                type="button"
+                class="copy-btn copy-btn-dark"
+                data-copy-target="snippet-code"
+              >
+                copiar trecho
+              </button>
+            </div>
+            <pre class="snippet-pre"><code id="snippet-code">{
+  "mcpServers": {
+    "flowdeck": {
+      "command": "npx",
+      "args": ["-y", "flowdeck-studio"],
+      "env": {
+        "FLOWDECK_HOME": "~/.flowdeck"
+      }
+    }
+  }
+}</code></pre>
+            <p id="snippet-note" class="snippet-note">
+              Ou deixe o CLI criar a pasta do plugin sozinho:
+              <code>npx -y flowdeck-studio setup --write antigravity</code>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMO FUNCIONA (3 PASSOS COM SETAS TORTAS) -->
+      <section id="como-funciona" class="section-block" aria-labelledby="steps-title">
+        <div class="section-head">
+          <h2 id="steps-title">Como funciona na prática</h2>
+        </div>
+
+        <ol class="steps-row">
+          <li class="step-note step-tilt-1">
+            <span class="step-num">1</span>
+            <h3>Cola o MCP</h3>
+            <p>Adiciona o bloco acima no cliente e reinicia o servidor MCP. Nada de build manual.</p>
+          </li>
+
+          <li class="step-arrow" aria-hidden="true">
+            <svg viewBox="0 0 64 28">
+              <path d="M4 16 C22 5, 42 23, 58 12" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M49 9 L59 12 L53 21" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </li>
+
+          <li class="step-note step-tilt-2">
+            <span class="step-num">2</span>
+            <h3>Loga no Chrome</h3>
+            <p>Roda <code>npx -y flowdeck-studio login</code>. Ele abre um Chrome separado com perfil só do FlowDeck.</p>
+          </li>
+
+          <li class="step-arrow" aria-hidden="true">
+            <svg viewBox="0 0 64 28">
+              <path d="M4 12 C20 24, 44 4, 58 15" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M51 8 L59 15 L49 20" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </li>
+
+          <li class="step-note step-tilt-3">
+            <span class="step-num">3</span>
+            <h3>Gera na conversa</h3>
+            <p>Pede imagem ou vídeo no chat. O card inline mostra galeria, progresso e player direto ali.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- CADERNO PAUTADO: BACKENDS + FERRAMENTAS -->
+      <section id="caderno" class="section-block" aria-labelledby="ledger-title">
+        <div class="section-head">
+          <h2 id="ledger-title">O que vem dentro do caderno</h2>
+        </div>
+
+        <div class="ledger-grid">
+          <article class="ruled-sheet">
+            <span class="tape tape-corner-l" aria-hidden="true"></span>
+            <h3>3 backends intercambiáveis</h3>
+            <dl class="ledger-list">
+              <div>
+                <dt><code>flow</code></dt>
+                <dd>Usa sua conta do Google Flow via Chrome CDP. Seletores verificáveis com <code>flowdeck doctor</code>.</dd>
+              </div>
+              <div>
+                <dt><code>gemini_api</code></dt>
+                <dd>SDK oficial <code>@google/genai</code> (<code>v1beta</code>): <code>gemini-nano-banana-3</code> para imagem e <code>gemini-omni-1.2-flash</code> para vídeo.</dd>
+              </div>
+              <div>
+                <dt><code>mock</code></dt>
+                <dd>Render local em SVG minimalista com custo zero — ótimo para testar galeria e polling.</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="ruled-sheet sheet-tilt">
+            <span class="tape tape-corner-r" aria-hidden="true"></span>
+            <h3>6 tools para o modelo</h3>
+            <ul class="tool-list">
+              <li><code>flowdeck_status</code> — disponibilidade, plano e saldo</li>
+              <li><code>flowdeck_login</code> — abre Chrome dedicado pra login</li>
+              <li><code>flowdeck_generate_image</code> — 1 a 4 imagens com <code>max_credits</code></li>
+              <li><code>flowdeck_generate_video</code> — dispara vídeo assíncrono</li>
+              <li><code>flowdeck_job</code> — acompanha progresso e abre player</li>
+              <li><code>flowdeck_studio</code> — biblioteca completa no chat</li>
+            </ul>
+            <p class="ledger-small">+ 4 tools internas da UI: <code>app_job_status</code>, <code>app_get_media</code>, <code>app_list_library</code>, <code>app_delete_item</code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- CARIMBO DE SEGURANÇA -->
+      <section id="seguranca" class="section-block" aria-labelledby="safety-title">
+        <div class="safety-stamp">
+          <span class="stamp-badge">TESTADO NO SAFETY.TEST.TS</span>
+          <h2 id="safety-title">Travas reais, não promessa de README</h2>
+          <div class="safety-cols">
+            <p><strong>100% clique na UI.</strong> Sem mint de token reCAPTCHA e sem chamar RPC privada (<code>aisandbox</code> / <code>batchexecute</code>). O teste estático quebra o build se alguém tentar colocar isso em <code>src/</code>.</p>
+            <p><strong>Credit Guard antes de gerar.</strong> Lê a cotação exibida no Flow e aborta se passar de <code>max_credits</code> (padrão <code>5</code> imagem / <code>20</code> vídeo) ou se não conseguir ler o valor.</p>
+            <p><strong>Chaves sanitizadas.</strong> Quando usa <code>gemini_api</code>, a chave vem só de <code>GEMINI_API_KEY</code> e qualquer erro mascara tokens <code>AIza...</code>, <code>AQ....</code>, <code>Bearer</code> e <code>?key=</code>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p class="footer-brand">
+          <strong>FlowDeck</strong> (<code>flowdeck-studio</code>) · feito sem AI slop · licença MIT
+        </p>
+        <nav class="footer-links" aria-label="Links do rodapé">
+          <a href="https://github.com/santanaluiz181-cell/flowdeck-studio" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/santanaluiz181-cell/flowdeck-studio/blob/main/NOTICE.md" target="_blank" rel="noreferrer">NOTICE</a>
+          <a href="https://github.com/santanaluiz181-cell/flowdeck-studio/blob/main/DISCLAIMER.md" target="_blank" rel="noreferrer">DISCLAIMER</a>
+          <a href="404.html">Folha 404</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

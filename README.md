@@ -5,7 +5,7 @@
   &nbsp;&nbsp;
   <img src="assets/mascots/pisca-dance.gif" width="220" alt="Pisca — mascote projetor dançando em stop-motion 3 FPS" />
 </p>
-<p align="center"><sub>Klak &amp; Pisca — stop-motion 3 FPS desenhado à mão (anti-AI-slop)</sub></p>
+<p align="center"><sub>Klak &amp; Pisca — stop-motion 3 FPS desenhado à mão (anti-AI-slop) · <a href="https://santanaluiz181-cell.github.io/flowdeck-studio/">Ver página do projeto</a></sub></p>
 
 Servidor **MCP App** + CLI para gerar imagens e vídeos com **Google Flow** (Veo, Omni, Nano Banana) e **Gemini API**, exibindo galeria, progresso e player interativos direto dentro da conversa (`ui://flowdeck/app.html`).
 
