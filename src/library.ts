@@ -41,7 +41,7 @@ export class LibraryStore {
     } catch (err) {
       const code = (err as NodeJS.ErrnoException)?.code;
       if (code !== "ENOENT") {
-        process.stderr.write(`[gemflow] Warning: could not read ${this.libraryFile}: ${String(err)}\n`);
+        process.stderr.write(`[flowdeck] Warning: could not read ${this.libraryFile}: ${String(err)}\n`);
       }
     }
   }

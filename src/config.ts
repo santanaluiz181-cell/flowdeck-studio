@@ -3,10 +3,10 @@ import os from "node:os";
 import path from "node:path";
 
 export const PACKAGE_VERSION = "0.1.0";
-export const APP_RESOURCE_URI = "ui://gemflow/app.html";
+export const APP_RESOURCE_URI = "ui://flowdeck/app.html";
 export const APP_MIME_TYPE = "text/html;profile=mcp-app";
 
-export interface GemFlowConfig {
+export interface FlowDeckConfig {
   homeDir: string;
   chromeProfileDir: string;
   outputsDir: string;
@@ -23,10 +23,14 @@ export interface GemFlowConfig {
   appHtmlOverride?: string;
 }
 
+/** @deprecated Use FlowDeckConfig */
+export type GemFlowConfig = FlowDeckConfig;
+
 export function detectChromePath(): string | undefined {
   const candidates: string[] = [];
-  if (process.env.GEMFLOW_CHROME) {
-    candidates.push(process.env.GEMFLOW_CHROME);
+  const custom = process.env.FLOWDECK_CHROME || process.env.GEMFLOW_CHROME;
+  if (custom) {
+    candidates.push(custom);
   }
   if (process.platform === "win32") {
     const pf = process.env.ProgramFiles ?? "C:\\Program Files";
@@ -62,12 +66,24 @@ function parsePositiveInt(raw: string | undefined, fallback: number): number {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-export function loadConfig(overrides: Partial<GemFlowConfig> = {}): GemFlowConfig {
-  const defaultHome = process.env.GEMFLOW_HOME || path.join(os.homedir(), ".gemflow");
+export function loadConfig(overrides: Partial<FlowDeckConfig> = {}): FlowDeckConfig {
+  const defaultHome =
+    process.env.FLOWDECK_HOME ||
+    process.env.GEMFLOW_HOME ||
+    path.join(os.homedir(), ".flowdeck");
   const homeDir = path.resolve(overrides.homeDir ?? defaultHome);
-  const cdpPort = overrides.cdpPort ?? parsePositiveInt(process.env.GEMFLOW_CDP_PORT, 9333);
-  const pauseMinMs = overrides.pauseMinMs ?? parsePositiveInt(process.env.GEMFLOW_PAUSE_MIN_MS, 700);
-  const pauseMaxMs = overrides.pauseMaxMs ?? Math.max(pauseMinMs, parsePositiveInt(process.env.GEMFLOW_PAUSE_MAX_MS, 1800));
+  const cdpPort =
+    overrides.cdpPort ??
+    parsePositiveInt(process.env.FLOWDECK_CDP_PORT ?? process.env.GEMFLOW_CDP_PORT, 9333);
+  const pauseMinMs =
+    overrides.pauseMinMs ??
+    parsePositiveInt(process.env.FLOWDECK_PAUSE_MIN_MS ?? process.env.GEMFLOW_PAUSE_MIN_MS, 700);
+  const pauseMaxMs =
+    overrides.pauseMaxMs ??
+    Math.max(
+      pauseMinMs,
+      parsePositiveInt(process.env.FLOWDECK_PAUSE_MAX_MS ?? process.env.GEMFLOW_PAUSE_MAX_MS, 1800),
+    );
 
   return {
     homeDir,
@@ -76,16 +92,30 @@ export function loadConfig(overrides: Partial<GemFlowConfig> = {}): GemFlowConfi
     jobsFile: overrides.jobsFile ?? path.join(homeDir, "jobs.json"),
     libraryFile: overrides.libraryFile ?? path.join(homeDir, "library.json"),
     cdpPort,
-    cdpUrl: overrides.cdpUrl ?? process.env.GEMFLOW_CDP_URL ?? undefined,
+    cdpUrl:
+      overrides.cdpUrl ??
+      process.env.FLOWDECK_CDP_URL ??
+      process.env.GEMFLOW_CDP_URL ??
+      undefined,
     chromePath: overrides.chromePath ?? detectChromePath(),
     defaultImageMaxCredits:
-      overrides.defaultImageMaxCredits ?? parsePositiveInt(process.env.GEMFLOW_MAX_IMAGE_CREDITS, 5),
+      overrides.defaultImageMaxCredits ??
+      parsePositiveInt(
+        process.env.FLOWDECK_MAX_IMAGE_CREDITS ?? process.env.GEMFLOW_MAX_IMAGE_CREDITS,
+        5,
+      ),
     defaultVideoMaxCredits:
-      overrides.defaultVideoMaxCredits ?? parsePositiveInt(process.env.GEMFLOW_MAX_VIDEO_CREDITS, 20),
+      overrides.defaultVideoMaxCredits ??
+      parsePositiveInt(
+        process.env.FLOWDECK_MAX_VIDEO_CREDITS ?? process.env.GEMFLOW_MAX_VIDEO_CREDITS,
+        20,
+      ),
     pauseMinMs,
     pauseMaxMs,
     geminiApiKey: overrides.geminiApiKey ?? (process.env.GEMINI_API_KEY || undefined),
-    appHtmlOverride: overrides.appHtmlOverride ?? (process.env.GEMFLOW_APP_HTML || undefined),
+    appHtmlOverride:
+      overrides.appHtmlOverride ??
+      (process.env.FLOWDECK_APP_HTML || process.env.GEMFLOW_APP_HTML || undefined),
   };
 }
 

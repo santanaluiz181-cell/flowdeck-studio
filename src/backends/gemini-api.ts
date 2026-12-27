@@ -25,7 +25,7 @@ export class GeminiApiBackend implements GenerationBackend {
         backend: "gemini_api",
         available: false,
         loggedIn: false,
-        reason: "GEMINI_API_KEY is not set in the environment.",
+        reason: "GEMINI_API_KEY não configurada no ambiente.",
       };
     }
     return {

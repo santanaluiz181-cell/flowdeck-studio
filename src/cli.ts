@@ -14,23 +14,23 @@ function buildSnippets(entryPath: string, homeDir: string) {
   return {
     antigravity: {
       mcpServers: {
-        gemflow: {
+        flowdeck: {
           command: "node",
           args: [entryPath],
-          env: { GEMFLOW_HOME: homeDir },
+          env: { FLOWDECK_HOME: homeDir },
         },
       },
     },
     claudeDesktop: {
       mcpServers: {
-        gemflow: {
+        flowdeck: {
           command: "npx",
-          args: ["-y", "gemflow-mcp"],
-          env: { GEMFLOW_HOME: homeDir },
+          args: ["-y", "flowdeck-studio"],
+          env: { FLOWDECK_HOME: homeDir },
         },
       },
     },
-    claudeCode: `claude mcp add gemflow -e GEMFLOW_HOME="${homeDir}" -- npx -y gemflow-mcp`,
+    claudeCode: `claude mcp add flowdeck -e FLOWDECK_HOME="${homeDir}" -- npx -y flowdeck-studio`,
   };
 }
 
@@ -85,11 +85,11 @@ async function main() {
     return;
   }
 
-  process.stderr.write(`Unknown command: ${command}\nUsage: gemflow [serve|status|login|doctor|setup] [--json]\n`);
+  process.stderr.write(`Unknown command: ${command}\nUsage: flowdeck [serve|status|login|doctor|setup] [--json]\n`);
   process.exit(1);
 }
 
 main().catch((err) => {
-  process.stderr.write(`[gemflow] ${err instanceof Error ? err.message : String(err)}\n`);
+  process.stderr.write(`[flowdeck] ${err instanceof Error ? err.message : String(err)}\n`);
   process.exit(1);
 });

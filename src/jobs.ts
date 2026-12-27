@@ -57,7 +57,7 @@ export class JobStore {
       const code = (err as NodeJS.ErrnoException)?.code;
       if (code !== "ENOENT") {
         // Keep store usable even if file is corrupted; caller can inspect stderr.
-        process.stderr.write(`[gemflow] Warning: could not read ${this.filePath}: ${String(err)}\n`);
+        process.stderr.write(`[flowdeck] Warning: could not read ${this.filePath}: ${String(err)}\n`);
       }
     }
   }

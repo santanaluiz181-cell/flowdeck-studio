@@ -12,7 +12,7 @@ export async function runStudio(ctx: AppContext, rawArgs: z.input<typeof validat
   const args = validator.parse(rawArgs ?? {});
   const page = await ctx.library.list(args.limit, args.cursor);
   const backends = await ctx.registry.statusAll();
-  const text = `GemFlow Studio: ${page.total} item(s) in library (showing ${page.items.length}). Outputs: ${ctx.config.outputsDir}`;
+  const text = `FlowDeck Studio: ${page.total} item(s) in library (showing ${page.items.length}). Outputs: ${ctx.config.outputsDir}`;
 
   return {
     content: [{ type: "text" as const, text }],

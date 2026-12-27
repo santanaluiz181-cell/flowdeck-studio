@@ -1,11 +1,11 @@
 {
-  "name": "gemflow-mcp",
+  "name": "flowdeck-studio",
   "version": "0.1.0",
-  "description": "MCP App server + CLI for Google Flow (Veo, Omni, Nano Banana) and Gemini API with inline interactive gallery UI.",
+  "description": "MCP App server + CLI for Google Flow (Veo, Omni, Nano Banana) and Gemini API with a Google-Flow-inspired inline studio UI.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "gemflow": "./dist/cli.js"
+    "flowdeck": "./dist/cli.js"
   },
   "main": "./dist/server.js",
   "files": [

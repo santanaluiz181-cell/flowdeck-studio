@@ -97,7 +97,7 @@ export async function runGenerateVideo(ctx: AppContext, rawArgs: GenerateVideoAr
     content: [
       {
         type: "text" as const,
-        text: `Started video job ${job.id} on ${backend.name} (${args.aspect}). Poll with gemflow_job({ job_id: "${job.id}" }).`,
+        text: `Started video job ${job.id} on ${backend.name} (${args.aspect}). Poll with flowdeck_job({ job_id: "${job.id}" }).`,
       },
     ],
     structuredContent: {

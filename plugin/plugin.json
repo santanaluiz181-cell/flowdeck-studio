@@ -1,5 +1,5 @@
 {
-  "name": "gemflow",
-  "description": "GemFlow MCP App — Google Flow (Veo, Omni, Nano Banana), Gemini API & inline interactive gallery.",
+  "name": "flowdeck",
+  "description": "FlowDeck Studio — Google Flow (Veo, Omni, Nano Banana) and Gemini API MCP App.",
   "version": "0.1.0"
 }

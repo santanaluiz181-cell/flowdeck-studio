@@ -34,8 +34,8 @@ const STUDIO_META = {
   ui: { resourceUri: APP_RESOURCE_URI },
   "com.google.antigravity/ui": {
     entrypoints: [
-      { type: "aux_pane", title: "GemFlow Studio" },
-      { type: "global", title: "GemFlow" },
+      { type: "aux_pane", title: "FlowDeck Studio" },
+      { type: "global", title: "FlowDeck" },
     ],
   },
 };
@@ -62,14 +62,14 @@ function readAppHtml(ctx: AppContext): string {
     }
   }
   throw new Error(
-    `GemFlow UI HTML not found. Run "npm run build" or set GEMFLOW_APP_HTML. Checked: ${candidates.join(", ")}`,
+    `FlowDeck UI HTML not found. Run "npm run build" or set FLOWDECK_APP_HTML. Checked: ${candidates.join(", ")}`,
   );
 }
 
-export function createGemFlowServer(ctx: AppContext = createAppContext()): McpServer {
+export function createFlowDeckServer(ctx: AppContext = createAppContext()): McpServer {
   const server = new McpServer(
     {
-      name: "gemflow-mcp",
+      name: "flowdeck-studio",
       version: PACKAGE_VERSION,
     },
     {
@@ -81,11 +81,11 @@ export function createGemFlowServer(ctx: AppContext = createAppContext()): McpSe
   );
 
   server.registerResource(
-    "gemflow_app",
+    "flowdeck_app",
     APP_RESOURCE_URI,
     {
-      title: "GemFlow Studio UI",
-      description: "Interactive inline gallery, job monitor, and media library for GemFlow MCP.",
+      title: "FlowDeck Studio UI",
+      description: "Inline gallery, video monitor, and media library for FlowDeck.",
       mimeType: APP_MIME_TYPE,
       _meta: {
         ui: { prefersBorder: false },
@@ -105,11 +105,11 @@ export function createGemFlowServer(ctx: AppContext = createAppContext()): McpSe
     }),
   );
 
-  // ── Model-visible tools (6) ──────────────────────────────────────────────
+  // Model-visible tools (6)
   server.registerTool(
-    "gemflow_status",
+    "flowdeck_status",
     {
-      title: "GemFlow status",
+      title: "FlowDeck status",
       description: "Check available backends (Google Flow, Gemini API, mock), session state, credits, and output directory.",
       inputSchema: {},
       _meta: INLINE_META,
@@ -118,10 +118,10 @@ export function createGemFlowServer(ctx: AppContext = createAppContext()): McpSe
   );
 
   server.registerTool(
-    "gemflow_login",
+    "flowdeck_login",
     {
-      title: "Sign in to Google Flow",
-      description: "Open the dedicated GemFlow Chrome profile at flow.google.com so you can sign in with your own Google account.",
+      title: "Connect Google Flow",
+      description: "Open the dedicated FlowDeck Chrome profile at flow.google.com so you can sign in with your Google account.",
       inputSchema: {},
       _meta: INLINE_META,
     },
@@ -129,10 +129,10 @@ export function createGemFlowServer(ctx: AppContext = createAppContext()): McpSe
   );
 
   server.registerTool(
-    "gemflow_generate_image",
+    "flowdeck_generate_image",
     {
       title: "Generate images",
-      description: "Generate 1 to 4 images via Google Flow, Gemini API, or local mock backend and display them in an interactive gallery.",
+      description: "Generate 1 to 4 images via Google Flow, Gemini API, or local mock backend and display them in an inline gallery.",
       inputSchema: generateImageInputSchema,
       _meta: INLINE_META,
     },
@@ -140,10 +140,10 @@ export function createGemFlowServer(ctx: AppContext = createAppContext()): McpSe
   );
 
   server.registerTool(
-    "gemflow_generate_video",
+    "flowdeck_generate_video",
     {
       title: "Generate video (async)",
-      description: "Start an asynchronous video generation job and return immediately with a job_id. Poll progress with gemflow_job or watch live inside the inline UI card.",
+      description: "Start an asynchronous video generation job and return immediately with a job_id. Poll progress with flowdeck_job or watch live inside the inline monitor.",
       inputSchema: generateVideoInputSchema,
       _meta: INLINE_META,
     },
@@ -151,10 +151,10 @@ export function createGemFlowServer(ctx: AppContext = createAppContext()): McpSe
   );
 
   server.registerTool(
-    "gemflow_job",
+    "flowdeck_job",
     {
       title: "Check video job",
-      description: "Inspect or wait (up to 50s) for a GemFlow background generation job and display its preview when ready.",
+      description: "Inspect or wait (up to 50s) for a FlowDeck background generation job and display its preview when ready.",
       inputSchema: jobInputSchema,
       _meta: INLINE_META,
     },
@@ -162,17 +162,17 @@ export function createGemFlowServer(ctx: AppContext = createAppContext()): McpSe
   );
 
   server.registerTool(
-    "gemflow_studio",
+    "flowdeck_studio",
     {
-      title: "GemFlow Studio",
-      description: "Open the interactive media library of all generated GemFlow images and videos.",
+      title: "FlowDeck Studio",
+      description: "Open the media library of all generated FlowDeck images and videos.",
       inputSchema: studioInputSchema,
       _meta: STUDIO_META,
     },
     async (args) => runStudio(ctx, args ?? {}),
   );
 
-  // ── App-only tools (4) ───────────────────────────────────────────────────
+  // App-only tools (4)
   server.registerTool(
     "app_job_status",
     {
@@ -222,7 +222,7 @@ export function createGemFlowServer(ctx: AppContext = createAppContext()): McpSe
 
 export async function startStdioServer(): Promise<void> {
   const ctx = createAppContext();
-  const server = createGemFlowServer(ctx);
+  const server = createFlowDeckServer(ctx);
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }
@@ -233,7 +233,7 @@ const isDirectEntry =
 
 if (isDirectEntry) {
   startStdioServer().catch((err) => {
-    process.stderr.write(`[gemflow] Fatal: ${err instanceof Error ? err.stack ?? err.message : String(err)}\n`);
+    process.stderr.write(`[flowdeck] Fatal: ${err instanceof Error ? err.stack ?? err.message : String(err)}\n`);
     process.exit(1);
   });
 }

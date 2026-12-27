@@ -22,8 +22,8 @@ export async function runStatus(ctx: AppContext) {
   };
 
   const summaryLines = [
-    `GemFlow MCP v${PACKAGE_VERSION}`,
-    `Flow: ${flow?.loggedIn ? `logged in${flow.plan ? ` (${flow.plan})` : ""}${flow.credits != null ? ` · ${flow.credits} credits` : ""}` : flow?.reason ?? "not logged in"}`,
+    `FlowDeck Studio v${PACKAGE_VERSION}`,
+    `Flow: ${flow?.loggedIn ? `logged in${flow.plan ? ` (${flow.plan})` : ""}${flow.credits != null ? ` ${flow.credits} credits` : ""}` : flow?.reason ?? "not logged in"}`,
     `Gemini API: ${backends.find((b) => b.backend === "gemini_api")?.available ? "configured" : "no GEMINI_API_KEY"}`,
     `Mock: ready (0 credits)`,
     `Outputs: ${ctx.config.outputsDir} (${library.total} items)`,

@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GemFlow Studio</title>
+    <title>FlowDeck</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main id="root" class="gf-root" aria-live="polite"></main>
-    <div id="lightbox" class="gf-lightbox" hidden role="dialog" aria-modal="true" aria-label="Visualização em tela cheia">
-      <div class="gf-lightbox-backdrop" data-close="1"></div>
-      <div class="gf-lightbox-stage">
-        <button id="lb-close" class="gf-icon-btn gf-lb-close" type="button" aria-label="Fechar">✕</button>
-        <div id="lb-media" class="gf-lb-media"></div>
-        <div id="lb-meta" class="gf-lb-meta"></div>
+    <main id="root" class="fd-root" aria-live="polite"></main>
+    <div id="lightbox" class="fd-lightbox" hidden role="dialog" aria-modal="true" aria-label="Visualização em tela cheia">
+      <div class="fd-lb-backdrop" data-close="1"></div>
+      <div class="fd-lb-stage">
+        <button id="lb-close" class="fd-icon-circle fd-lb-close" type="button" aria-label="Fechar"></button>
+        <div id="lb-media" class="fd-lb-media"></div>
+        <div id="lb-bar" class="fd-lb-bar"></div>
       </div>
     </div>
-    <div id="toast" class="gf-toast" hidden></div>
+    <div id="toast" class="fd-toast" hidden></div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

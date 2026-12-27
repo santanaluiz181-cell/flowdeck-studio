@@ -89,14 +89,80 @@ interface LibraryPayload {
 
 type ViewPayload = StatusPayload | GalleryPayload | JobPayload | LibraryPayload;
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function svgIcon(paths: string[], viewBox = "0 0 24 24", strokeWidth = 1.75): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", viewBox);
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", String(strokeWidth));
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  for (const d of paths) {
+    const p = document.createElementNS(SVG_NS, "path");
+    p.setAttribute("d", d);
+    svg.append(p);
+  }
+  return svg;
+}
+
+function brandMark(): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.classList.add("fd-brand-mark");
+  svg.setAttribute("aria-hidden", "true");
+
+  const back = document.createElementNS(SVG_NS, "rect");
+  back.setAttribute("x", "7");
+  back.setAttribute("y", "4");
+  back.setAttribute("width", "14");
+  back.setAttribute("height", "11");
+  back.setAttribute("rx", "2.5");
+  back.setAttribute("stroke", "currentColor");
+  back.setAttribute("stroke-opacity", "0.45");
+  back.setAttribute("stroke-width", "1.75");
+
+  const front = document.createElementNS(SVG_NS, "rect");
+  front.setAttribute("x", "3");
+  front.setAttribute("y", "9");
+  front.setAttribute("width", "14");
+  front.setAttribute("height", "11");
+  front.setAttribute("rx", "2.5");
+  front.setAttribute("fill", "var(--fd-surface)");
+  front.setAttribute("stroke", "currentColor");
+  front.setAttribute("stroke-width", "1.85");
+
+  const tri = document.createElementNS(SVG_NS, "path");
+  tri.setAttribute("d", "M8.6 12.6 L12.4 14.5 L8.6 16.4 Z");
+  tri.setAttribute("fill", "currentColor");
+
+  svg.append(back, front, tri);
+  return svg;
+}
+
+const ICONS = {
+  open: () => svgIcon(["M15 3h6v6", "M10 14L21 3", "M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"]),
+  download: () => svgIcon(["M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "M7 10l5 5 5-5", "M12 15V3"]),
+  trash: () => svgIcon(["M3 6h18", "M8 6V4h8v2", "M19 6l-1 14H6L5 6"]),
+  refresh: () => svgIcon(["M21 12a9 9 0 1 1-3-6.7L21 8", "M21 3v5h-5"]),
+  vary: () => svgIcon(["M16 3h5v5", "M4 20L21 3", "M21 16v5h-5", "M15 15l6 6", "M4 4l5 5"]),
+  animate: () => svgIcon(["M5 3l14 9-14 9V3z"]),
+  ref: () => svgIcon(["M21 15l-5-5L5 21", "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z"]),
+  close: () => svgIcon(["M18 6L6 18", "M6 6l12 12"]),
+};
+
 const root = document.getElementById("root")!;
 const lightbox = document.getElementById("lightbox")!;
 const lbMedia = document.getElementById("lb-media")!;
-const lbMeta = document.getElementById("lb-meta")!;
+const lbBar = document.getElementById("lb-bar")!;
 const lbClose = document.getElementById("lb-close")!;
 const toastEl = document.getElementById("toast")!;
+lbClose.append(ICONS.close());
 
-const app = new App({ name: "GemFlow", version: "0.1.0" }, {});
+const app = new App({ name: "FlowDeck", version: "0.1.0" }, {});
 
 let pollTimer: number | null = null;
 let elapsedTimer: number | null = null;
@@ -122,7 +188,7 @@ function showToast(msg: string) {
   if (toastTimer !== null) window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => {
     toastEl.hidden = true;
-  }, 2400);
+  }, 2200);
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -150,17 +216,19 @@ function canUpdateContext(): boolean {
 
 function aspectCss(aspect: string): string {
   switch (aspect) {
-    case "9:16":
-      return "9 / 16";
-    case "1:1":
-      return "1 / 1";
-    case "4:3":
-      return "4 / 3";
-    case "3:4":
-      return "3 / 4";
-    default:
-      return "16 / 9";
+    case "9:16": return "9 / 16";
+    case "1:1": return "1 / 1";
+    case "4:3": return "4 / 3";
+    case "3:4": return "3 / 4";
+    default: return "16 / 9";
   }
+}
+
+function formatClock(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const mm = String(Math.floor(s / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return `${mm}:${ss}`;
 }
 
 function toFileUri(filePath: string): string {
@@ -181,12 +249,12 @@ async function openOutputFile(filePath: string) {
     });
     if (!res?.isError) return;
   } catch {
-    // Fallback below for hosts without toggle-aux-pane
+    // Host does not support toggle-aux-pane; fall back to openLink
   }
   try {
     await app.openLink({ url: uri });
   } catch {
-    showToast(`Arquivo salvo em: ${filePath}`);
+    showToast(filePath);
   }
 }
 
@@ -236,7 +304,7 @@ async function sendPromptMessage(text: string) {
     role: "user",
     content: [{ type: "text", text }],
   });
-  showToast("Prompt enviado para a conversa");
+  showToast("Enviado para a conversa");
 }
 
 async function attachAsReference(item: MediaItem) {
@@ -248,100 +316,73 @@ async function attachAsReference(item: MediaItem) {
         text: `Reference ${item.kind} (${item.id}) saved at: ${item.path}\nOriginal prompt: ${item.prompt}`,
         _meta: {
           "com.google.antigravity/ui": {
-            label: `Ref: ${item.id}`,
+            label: `Ref ${item.id}`,
             description: item.prompt.slice(0, 120),
           },
         },
       },
     ],
   });
-  showToast(`Adicionado como referência (${item.id})`);
+  showToast(`Referência anexada (${item.id})`);
 }
 
-function makeBrandHeader(title: string, subtitle: string, badges: HTMLElement[]): HTMLElement {
-  const header = el("div", "gf-header");
-  const brand = el("div", "gf-brand");
-  const logo = el("div", "gf-logo", "✦");
-  const titles = el("div");
-  titles.append(el("h2", "gf-title", title));
-  if (subtitle) {
-    titles.append(el("p", "gf-subtitle", subtitle));
-  }
-  brand.append(logo, titles);
-  const badgeRow = el("div", "gf-badges");
-  for (const b of badges) badgeRow.append(b);
-  header.append(brand, badgeRow);
-  return header;
-}
-
-function makePill(text: string, tone?: "ok" | "warn" | "err" | "accent", dot = false): HTMLElement {
-  const cls = tone ? `gf-pill gf-pill-${tone}` : "gf-pill";
-  const pill = el("span", cls);
-  if (dot) pill.append(el("span", "gf-dot"));
-  pill.append(document.createTextNode(text));
-  return pill;
+function makeBrand(label = "FlowDeck"): HTMLElement {
+  const wrap = el("div", "fd-brand");
+  wrap.append(brandMark(), el("span", "fd-wordmark", label));
+  return wrap;
 }
 
 function renderLoading(promptText?: string) {
   clearTimers();
   root.replaceChildren();
-  const card = el("section", "gf-card");
-  card.append(
-    makeBrandHeader(
-      "GemFlow",
-      promptText ? `Preparando: ${promptText}` : "Processando…",
-      [makePill("gerando", "accent", true)],
-    ),
-  );
-  const grid = el("div", "gf-grid gf-count-2");
-  grid.append(el("div", "gf-skeleton"), el("div", "gf-skeleton"));
-  card.append(grid);
-  root.append(card);
+  const shell = el("section", "fd-shell");
+  const top = el("div", "fd-topbar");
+  top.append(makeBrand("FlowDeck"));
+  if (promptText) {
+    top.append(el("span", "fd-prompt-inline", promptText));
+  }
+  const tags = el("div", "fd-tags");
+  tags.append(el("span", "fd-tag", "Gerando"));
+  top.append(tags);
+  shell.append(top);
+
+  const gridWrap = el("div", "fd-grid-wrap");
+  const grid = el("div", "fd-grid fd-count-2");
+  grid.append(el("div", "fd-skeleton"), el("div", "fd-skeleton"));
+  gridWrap.append(grid);
+  shell.append(gridWrap);
+  root.append(shell);
 }
 
 function openLightbox(item: MediaItem) {
   lbMedia.replaceChildren();
-  lbMeta.replaceChildren();
+  lbBar.replaceChildren();
 
-  const mediaWrap = el("div");
   if (item.mimeType.startsWith("video/")) {
     const v = el("video");
     v.controls = true;
     v.autoplay = true;
     v.loop = true;
     v.src = item.thumbDataUri;
-    mediaWrap.append(v);
-    void fetchFullMediaUrl(item).then((url) => {
-      v.src = url;
-    });
+    lbMedia.append(v);
+    void fetchFullMediaUrl(item).then((url) => { v.src = url; });
   } else {
     const img = el("img");
     img.alt = item.prompt;
     img.src = item.thumbDataUri;
-    mediaWrap.append(img);
-    void fetchFullMediaUrl(item).then((url) => {
-      img.src = url;
-    });
+    lbMedia.append(img);
+    void fetchFullMediaUrl(item).then((url) => { img.src = url; });
   }
-  lbMedia.append(mediaWrap);
 
-  const info = el("div");
-  info.append(el("div", "gf-title", item.prompt.slice(0, 140)));
-  info.append(
-    el(
-      "div",
-      "gf-subtitle",
-      `${item.backend} · ${item.model} · ${item.aspect} · ${item.width}×${item.height}`,
-    ),
-  );
+  lbBar.append(el("span", "fd-lb-prompt", item.prompt));
+  const actions = el("div", "fd-stage-actions");
 
-  const actions = el("div", "gf-badges");
-  const openBtn = el("button", "gf-btn", "Abrir arquivo");
+  const openBtn = el("button", "fd-btn", "Abrir");
   openBtn.type = "button";
   openBtn.onclick = () => void openOutputFile(item.path);
   actions.append(openBtn);
 
-  const dlBtn = el("button", "gf-btn", "Baixar");
+  const dlBtn = el("button", "fd-btn", "Baixar");
   dlBtn.type = "button";
   dlBtn.onclick = async () => {
     const url = await fetchFullMediaUrl(item);
@@ -353,16 +394,16 @@ function openLightbox(item: MediaItem) {
   actions.append(dlBtn);
 
   if (canSendMessage()) {
-    const varyBtn = el("button", "gf-btn gf-btn-primary", "Variar");
+    const varyBtn = el("button", "fd-btn fd-btn-primary", "Variar");
     varyBtn.type = "button";
     varyBtn.onclick = () =>
       void sendPromptMessage(
-        `Use gemflow_generate_image to create 2 fresh variations of: "${item.prompt}" (aspect ${item.aspect}, backend "${item.backend}").`,
+        `Gere 2 novas variações com flowdeck_generate_image (backend "${item.backend}", aspect "${item.aspect}"): "${item.prompt}"`,
       );
     actions.append(varyBtn);
   }
 
-  lbMeta.append(info, actions);
+  lbBar.append(actions);
   lightbox.hidden = false;
 }
 
@@ -372,7 +413,7 @@ function closeLightbox() {
 }
 
 function createMediaTile(item: MediaItem, allowDelete = false, onDeleted?: () => void): HTMLElement {
-  const tile = el("div", "gf-tile");
+  const tile = el("div", "fd-tile");
   tile.style.aspectRatio = aspectCss(item.aspect);
   tile.tabIndex = 0;
 
@@ -382,9 +423,7 @@ function createMediaTile(item: MediaItem, allowDelete = false, onDeleted?: () =>
     vid.loop = true;
     vid.playsInline = true;
     vid.preload = "metadata";
-    void fetchFullMediaUrl(item).then((url) => {
-      vid.src = url;
-    });
+    void fetchFullMediaUrl(item).then((url) => { vid.src = url; });
     tile.addEventListener("mouseenter", () => void vid.play().catch(() => undefined));
     tile.addEventListener("mouseleave", () => vid.pause());
     tile.append(vid);
@@ -401,205 +440,275 @@ function createMediaTile(item: MediaItem, allowDelete = false, onDeleted?: () =>
     openLightbox(item);
   });
 
-  const overlay = el("div", "gf-tile-overlay");
-  const top = el("div", "gf-tile-top");
-  top.append(el("span", "gf-tile-badge", item.kind === "video" ? `VIDEO ${item.durationSec ?? ""}s` : item.aspect));
-  top.append(el("span", "gf-tile-badge", item.backend));
+  const scrim = el("div", "fd-tile-scrim");
+  const top = el("div", "fd-tile-top");
+  top.append(
+    el(
+      "span",
+      "fd-tile-meta",
+      item.kind === "video" ? `${item.durationSec ?? 6}s` : item.aspect,
+    ),
+  );
 
-  const actions = el("div", "gf-tile-actions");
+  const topActions = el("div", "fd-tile-top-actions");
 
-  const openBtn = el("button", "gf-chip", "Abrir");
-  openBtn.type = "button";
-  openBtn.onclick = (e) => {
+  const openCircle = el("button", "fd-icon-circle");
+  openCircle.type = "button";
+  openCircle.title = "Abrir arquivo";
+  openCircle.setAttribute("aria-label", "Abrir arquivo");
+  openCircle.append(ICONS.open());
+  openCircle.onclick = (e) => {
     e.stopPropagation();
     void openOutputFile(item.path);
   };
-  actions.append(openBtn);
+  topActions.append(openCircle);
 
-  if (canSendMessage()) {
-    const varyBtn = el("button", "gf-chip", "Variar");
-    varyBtn.type = "button";
-    varyBtn.onclick = (e) => {
-      e.stopPropagation();
-      void sendPromptMessage(
-        `Gere 2 novas variações usando gemflow_generate_image com backend "${item.backend}", aspect "${item.aspect}", prompt: "${item.prompt}".`,
-      );
-    };
-    actions.append(varyBtn);
-
-    if (item.kind === "image") {
-      const animBtn = el("button", "gf-chip", "Animar");
-      animBtn.type = "button";
-      animBtn.onclick = (e) => {
-        e.stopPropagation();
-        void sendPromptMessage(
-          `Anime esta imagem com gemflow_generate_video usando start_frame "${item.path}", backend "${item.backend}", aspect "${item.aspect}", prompt: "${item.prompt}".`,
-        );
-      };
-      actions.append(animBtn);
-    }
-  }
-
-  if (canUpdateContext()) {
-    const refBtn = el("button", "gf-chip", "Usar ref");
-    refBtn.type = "button";
-    refBtn.onclick = (e) => {
-      e.stopPropagation();
-      void attachAsReference(item);
-    };
-    actions.append(refBtn);
-  }
+  const dlCircle = el("button", "fd-icon-circle");
+  dlCircle.type = "button";
+  dlCircle.title = "Baixar";
+  dlCircle.setAttribute("aria-label", "Baixar");
+  dlCircle.append(ICONS.download());
+  dlCircle.onclick = async (e) => {
+    e.stopPropagation();
+    const url = await fetchFullMediaUrl(item);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${item.id}${item.path.slice(item.path.lastIndexOf("."))}`;
+    a.click();
+  };
+  topActions.append(dlCircle);
 
   if (allowDelete) {
-    const delBtn = el("button", "gf-chip gf-chip-danger", "Excluir");
-    delBtn.type = "button";
-    delBtn.onclick = async (e) => {
+    const delCircle = el("button", "fd-icon-circle fd-danger");
+    delCircle.type = "button";
+    delCircle.title = "Excluir";
+    delCircle.setAttribute("aria-label", "Excluir");
+    delCircle.append(ICONS.trash());
+    delCircle.onclick = async (e) => {
       e.stopPropagation();
-      if (delBtn.dataset.confirm !== "1") {
-        delBtn.dataset.confirm = "1";
-        delBtn.textContent = "Confirmar?";
-        window.setTimeout(() => {
-          if (delBtn.isConnected) {
-            delBtn.dataset.confirm = "";
-            delBtn.textContent = "Excluir";
-          }
-        }, 3000);
+      if (delCircle.dataset.confirm !== "1") {
+        delCircle.dataset.confirm = "1";
+        showToast("Clique novamente para confirmar exclusão");
+        window.setTimeout(() => { delCircle.dataset.confirm = ""; }, 3000);
         return;
       }
       await app.callServerTool({ name: "app_delete_item", arguments: { id: item.id } });
       showToast("Item excluído");
       onDeleted?.();
     };
-    actions.append(delBtn);
+    topActions.append(delCircle);
   }
 
-  overlay.append(top, actions);
-  tile.append(overlay);
+  top.append(topActions);
+
+  const dock = el("div", "fd-tile-dock");
+  if (canSendMessage()) {
+    const varyBtn = el("button", "fd-dock-btn");
+    varyBtn.type = "button";
+    varyBtn.append(ICONS.vary(), document.createTextNode("Variar"));
+    varyBtn.onclick = (e) => {
+      e.stopPropagation();
+      void sendPromptMessage(
+        `Gere 2 novas variações usando flowdeck_generate_image (backend "${item.backend}", aspect "${item.aspect}"): "${item.prompt}"`,
+      );
+    };
+    dock.append(varyBtn);
+
+    if (item.kind === "image") {
+      const animBtn = el("button", "fd-dock-btn");
+      animBtn.type = "button";
+      animBtn.append(ICONS.animate(), document.createTextNode("Animar"));
+      animBtn.onclick = (e) => {
+        e.stopPropagation();
+        void sendPromptMessage(
+          `Anime este frame com flowdeck_generate_video usando start_frame "${item.path}" (backend "${item.backend}", aspect "${item.aspect}"): "${item.prompt}"`,
+        );
+      };
+      dock.append(animBtn);
+    }
+  }
+
+  if (canUpdateContext()) {
+    const refBtn = el("button", "fd-dock-btn");
+    refBtn.type = "button";
+    refBtn.append(ICONS.ref(), document.createTextNode("Referência"));
+    refBtn.onclick = (e) => {
+      e.stopPropagation();
+      void attachAsReference(item);
+    };
+    dock.append(refBtn);
+  }
+
+  scrim.append(top, dock);
+  tile.append(scrim);
   return tile;
 }
 
 function renderStatus(data: StatusPayload) {
   clearTimers();
   root.replaceChildren();
-  const card = el("section", "gf-card");
+  const shell = el("section", "fd-shell fd-shell-padded");
+
   const flow = data.backends.find((b) => b.backend === "flow");
-  const badges: HTMLElement[] = [makePill(`v${data.version}`)];
-  if (flow?.loggedIn) {
-    badges.push(makePill(flow.credits != null ? `${flow.credits} créditos` : "Flow conectado", "ok", true));
-  } else {
-    badges.push(makePill("Flow offline", "warn", true));
-  }
+  const hero = el("div", "fd-status-hero");
+  const left = el("div");
+  left.append(makeBrand("FlowDeck"));
 
-  card.append(makeBrandHeader("GemFlow Studio", data.outputsDir, badges));
-
-  if (data.loginInstruction) {
-    card.append(el("div", "gf-callout", data.loginInstruction));
-  }
-
-  const grid = el("div", "gf-backends");
-  for (const b of data.backends) {
-    const bc = el("div", "gf-backend-card");
-    const head = el("div", "gf-backend-head");
-    const label = b.backend === "flow" ? "Google Flow" : b.backend === "gemini_api" ? "Gemini API" : "Mock Local";
-    head.append(el("span", "gf-backend-name", label));
-    head.append(
-      b.loggedIn
-        ? makePill("ativo", "ok", true)
-        : b.available
-          ? makePill("pronto", "warn")
-          : makePill("inativo", "err"),
+  const metricStack = el("div", "fd-metric-stack");
+  if (flow?.loggedIn && flow.credits != null) {
+    metricStack.append(
+      el("div", "fd-metric-value", String(flow.credits)),
+      el("div", "fd-metric-label", "créditos disponíveis no Google Flow"),
     );
-    bc.append(head);
-    if (b.plan) bc.append(el("div", "gf-backend-desc", b.plan));
-    if (b.credits != null) bc.append(el("div", "gf-backend-desc", `Saldo: ${b.credits} créditos`));
-    if (b.reason) bc.append(el("div", "gf-backend-desc", b.reason));
-    grid.append(bc);
+  } else if (flow?.loggedIn) {
+    metricStack.append(
+      el("div", "fd-metric-value", "Conectado"),
+      el("div", "fd-metric-label", flow.plan ?? "Sessão Google Flow ativa"),
+    );
+  } else {
+    metricStack.append(
+      el("div", "fd-metric-value", "Offline"),
+      el("div", "fd-metric-label", "Google Flow ainda não conectado"),
+    );
   }
-  card.append(grid);
+  left.append(metricStack);
 
-  const footer = el("div", "gf-meta-row");
-  const left = el(
-    "span",
-    undefined,
-    `Teto padrão: ${data.defaultLimits?.imageMaxCredits ?? 5} créd (img) · ${data.defaultLimits?.videoMaxCredits ?? 20} créd (vídeo) · ${data.totalMediaItems ?? 0} mídias`,
-  );
-  const actions = el("div", "gf-badges");
+  const actions = el("div", "fd-stage-actions");
   if (canSendMessage()) {
     if (!flow?.loggedIn) {
-      const loginBtn = el("button", "gf-btn gf-btn-primary", "Fazer login no Flow");
+      const loginBtn = el("button", "fd-btn fd-btn-primary", "Conectar Google Flow");
       loginBtn.type = "button";
-      loginBtn.onclick = () => void sendPromptMessage("Execute gemflow_login para eu conectar minha conta do Google Flow.");
+      loginBtn.onclick = () => void sendPromptMessage("Execute flowdeck_login para eu conectar minha conta do Google Flow.");
       actions.append(loginBtn);
+    } else {
+      const studioBtn = el("button", "fd-btn fd-btn-primary", "Abrir Studio");
+      studioBtn.type = "button";
+      studioBtn.onclick = () => void sendPromptMessage("Abra flowdeck_studio para mostrar minha biblioteca.");
+      actions.append(studioBtn);
     }
-    const studioBtn = el("button", "gf-btn", "Abrir Studio");
-    studioBtn.type = "button";
-    studioBtn.onclick = () => void sendPromptMessage("Abra gemflow_studio para mostrar minha biblioteca.");
-    actions.append(studioBtn);
   }
-  footer.append(left, actions);
-  card.append(footer);
-  root.append(card);
+  hero.append(left, actions);
+  shell.append(hero);
+
+  if (data.loginInstruction) {
+    const notice = el("div", "fd-notice", data.loginInstruction);
+    notice.style.margin = "14px 0 0";
+    shell.append(notice);
+  }
+
+  const rows = el("div", "fd-rows");
+  for (const b of data.backends) {
+    const row = el("div", "fd-row");
+    const nameWrap = el("div", "fd-row-name");
+    const dotClass = b.loggedIn ? "fd-dot-ok" : b.available ? "fd-dot-warn" : "fd-dot-off";
+    nameWrap.append(el("span", `fd-status-dot ${dotClass}`));
+    const label = b.backend === "flow" ? "Google Flow" : b.backend === "gemini_api" ? "Gemini API" : "Mock Local";
+    nameWrap.append(document.createTextNode(label));
+
+    const detailText = b.reason || b.plan || "";
+    const detail = el("div", "fd-row-detail", detailText);
+    const stateLabel = b.loggedIn
+      ? b.backend === "mock"
+        ? "Preview"
+        : "Ativo"
+      : b.available
+        ? "Pronto"
+        : "Inativo";
+    const state = el("div", "fd-row-state", stateLabel);
+    row.append(nameWrap, detail, state);
+    rows.append(row);
+  }
+  shell.append(rows);
+
+  const footer = el("div", "fd-status-footer");
+  footer.append(el("span", undefined, data.outputsDir));
+  footer.append(
+    el(
+      "span",
+      undefined,
+      `Limites: ${data.defaultLimits?.imageMaxCredits ?? 5} img / ${data.defaultLimits?.videoMaxCredits ?? 20} vídeo`,
+    ),
+  );
+  shell.append(footer);
+  root.append(shell);
 }
 
 function renderGallery(data: GalleryPayload) {
   clearTimers();
   root.replaceChildren();
-  const card = el("section", "gf-card");
-  const badges = [
-    makePill(data.backend, "accent"),
-    makePill(data.aspect),
-    makePill(`${data.totalCredits} créd`),
-  ];
-  card.append(makeBrandHeader("Galeria GemFlow", data.prompt, badges));
+  const shell = el("section", "fd-shell");
 
+  const top = el("div", "fd-topbar");
+  top.append(makeBrand("FlowDeck"));
+  top.append(el("span", "fd-prompt-inline", data.prompt));
+  const tags = el("div", "fd-tags");
+  tags.append(el("span", "fd-tag", data.aspect));
+  tags.append(el("span", "fd-tag", data.backend));
+  top.append(tags);
+  shell.append(top);
+
+  const wrap = el("div", "fd-grid-wrap");
   if (data.items.length === 0) {
-    card.append(el("div", "gf-empty", "Nenhuma mídia retornada."));
+    wrap.append(el("div", "fd-empty", "Nenhuma mídia retornada."));
   } else {
-    const countClass = data.items.length === 1 ? "gf-count-1" : "gf-count-2";
-    const grid = el("div", `gf-grid ${countClass}`);
+    const countClass =
+      data.items.length === 1 ? "fd-count-1" : data.items.length === 3 ? "fd-count-3" : "fd-count-2";
+    const grid = el("div", `fd-grid ${countClass}`);
     for (const item of data.items) {
       grid.append(createMediaTile(item));
     }
-    card.append(grid);
+    wrap.append(grid);
   }
-  root.append(card);
+  shell.append(wrap);
+  root.append(shell);
 }
 
 function renderJob(data: JobPayload) {
   clearTimers();
   root.replaceChildren();
   const { job, items } = data;
-  const card = el("section", "gf-card");
+  const shell = el("section", "fd-shell");
 
-  const tone =
-    job.status === "done"
-      ? "ok"
-      : job.status === "error"
-        ? "err"
-        : job.status === "needs_user"
-          ? "warn"
-          : "accent";
-
-  const elapsedNode = makePill("0s");
-  const badges = [makePill(job.status, tone, true), makePill(job.backend), elapsedNode];
-  card.append(makeBrandHeader("Geração de Vídeo", job.prompt, badges));
+  const top = el("div", "fd-topbar");
+  top.append(makeBrand("FlowDeck"));
+  top.append(el("span", "fd-prompt-inline", job.prompt));
+  const tags = el("div", "fd-tags");
+  tags.append(el("span", "fd-tag", job.aspect));
+  tags.append(el("span", "fd-tag", job.backend));
+  top.append(tags);
+  shell.append(top);
 
   const startMs = Date.parse(job.createdAt) || Date.now();
-  const updateElapsed = () => {
-    const secs = Math.max(0, Math.round((Date.now() - startMs) / 1000));
-    elapsedNode.textContent = `${secs}s`;
-  };
-  updateElapsed();
 
   if (job.status === "queued" || job.status === "running") {
-    const track = el("div", "gf-progress-track");
-    const fill = el("div", "gf-progress-fill");
-    fill.style.width = `${Math.max(8, Math.min(98, job.progressPct))}%`;
-    track.append(fill);
-    card.append(track);
-    card.append(el("div", "gf-meta-row", job.message));
+    const wrap = el("div", "fd-stage-wrap");
+    const vf = el("div", "fd-viewfinder");
+    vf.append(
+      el("span", "fd-vf-corner fd-vf-tl"),
+      el("span", "fd-vf-corner fd-vf-tr"),
+      el("span", "fd-vf-corner fd-vf-bl"),
+      el("span", "fd-vf-corner fd-vf-br"),
+    );
 
-    elapsedTimer = window.setInterval(updateElapsed, 1000);
+    const pct = Math.max(4, Math.min(99, Math.round(job.progressPct)));
+    vf.append(el("div", "fd-vf-pct", `${pct}%`));
+    vf.append(el("div", "fd-vf-label", job.message));
+
+    const timer = el("div", "fd-vf-timer", formatClock((Date.now() - startMs) / 1000));
+    vf.append(timer);
+
+    const progress = el("div", "fd-vf-progress");
+    const bar = el("div", "fd-vf-progress-bar");
+    bar.style.width = `${pct}%`;
+    progress.append(bar);
+    vf.append(progress);
+
+    wrap.append(vf);
+    shell.append(wrap);
+
+    elapsedTimer = window.setInterval(() => {
+      timer.textContent = formatClock((Date.now() - startMs) / 1000);
+    }, 1000);
     pollTimer = window.setInterval(async () => {
       try {
         const res = await app.callServerTool({
@@ -610,98 +719,98 @@ function renderJob(data: JobPayload) {
           renderPayload(res.structuredContent as unknown as ViewPayload);
         }
       } catch {
-        // Retry next tick while view stays alive.
+        // Retry next interval
       }
     }, 3000);
   } else if (job.status === "needs_user") {
-    card.append(
-      el(
-        "div",
-        "gf-callout gf-callout-warn",
-        `Ação necessária na janela do Chrome: ${job.message}`,
-      ),
-    );
+    shell.append(el("div", "fd-notice fd-notice-warn", job.message));
   } else if (job.status === "error") {
-    card.append(
+    shell.append(
       el(
         "div",
-        "gf-callout gf-callout-err",
-        `${job.message}${job.error ? ` — ${job.error}` : ""}`,
+        "fd-notice fd-notice-err",
+        `${job.message}${job.error ? ` (${job.error})` : ""}`,
       ),
     );
   } else if (job.status === "done" && items.length > 0) {
     const item = items[0];
-    const stage = el("div", "gf-video-stage");
+    const wrap = el("div", "fd-stage-wrap");
+    const stage = el("div", "fd-media-stage");
     if (item.mimeType.startsWith("video/")) {
       const video = el("video");
       video.controls = true;
       video.playsInline = true;
-      void fetchFullMediaUrl(item).then((url) => {
-        video.src = url;
-      });
+      void fetchFullMediaUrl(item).then((url) => { video.src = url; });
       stage.append(video);
     } else {
       const img = el("img");
       img.src = item.thumbDataUri;
       img.alt = item.prompt;
-      img.style.cursor = "zoom-in";
       img.onclick = () => openLightbox(item);
       stage.append(img);
-    }
-    card.append(stage);
 
-    const footer = el("div", "gf-meta-row");
-    footer.append(el("span", undefined, item.note ?? item.path));
-    const actions = el("div", "gf-badges");
-    const openBtn = el("button", "gf-btn", "Abrir arquivo");
-    openBtn.type = "button";
-    openBtn.onclick = () => void openOutputFile(item.path);
-    actions.append(openBtn);
+      const playOverlay = el("div", "fd-stage-play");
+      playOverlay.append(ICONS.animate());
+      stage.append(playOverlay);
+    }
+    const durBadge = el("div", "fd-stage-badge", `Vídeo ${formatClock(item.durationSec ?? 6)}`);
+    stage.append(durBadge);
+    wrap.append(stage);
+    shell.append(wrap);
+
+    const footer = el("div", "fd-stage-footer");
+    footer.append(el("span", "fd-stage-note", item.note ?? item.path));
+    const actions = el("div", "fd-stage-actions");
     if (canUpdateContext()) {
-      const refBtn = el("button", "gf-btn", "Usar ref");
+      const refBtn = el("button", "fd-btn", "Referência");
       refBtn.type = "button";
       refBtn.onclick = () => void attachAsReference(item);
       actions.append(refBtn);
     }
+    const openBtn = el("button", "fd-btn fd-btn-primary", "Abrir arquivo");
+    openBtn.type = "button";
+    openBtn.onclick = () => void openOutputFile(item.path);
+    actions.append(openBtn);
     footer.append(actions);
-    card.append(footer);
+    shell.append(footer);
   }
 
-  root.append(card);
+  root.append(shell);
 }
 
 function renderLibrary(data: LibraryPayload) {
   clearTimers();
   currentLibrary = data;
   root.replaceChildren();
-  const card = el("section", "gf-card");
-  card.append(
-    makeBrandHeader(
-      "GemFlow Studio",
-      data.outputsDir,
-      [makePill(`${data.total} mídias`, "accent")],
-    ),
-  );
+  const shell = el("section", "fd-shell");
 
-  const toolbar = el("div", "gf-toolbar");
-  const filterGroup = el("div", "gf-badges");
+  const top = el("div", "fd-topbar");
+  top.append(makeBrand("FlowDeck Studio"));
+
+  const right = el("div", "fd-studio-right");
+  right.append(el("span", "fd-studio-count", `${data.total} itens`));
+
+  const seg = el("div", "fd-segmented");
   for (const [key, label] of [
     ["all", "Tudo"],
     ["image", "Imagens"],
     ["video", "Vídeos"],
   ] as const) {
-    const b = el("button", `gf-btn ${libraryFilter === key ? "gf-btn-active" : ""}`, label);
+    const b = el("button", `fd-seg-btn ${libraryFilter === key ? "is-active" : ""}`, label);
     b.type = "button";
     b.onclick = () => {
       libraryFilter = key;
       renderLibrary(data);
     };
-    filterGroup.append(b);
+    seg.append(b);
   }
-  toolbar.append(filterGroup);
+  right.append(seg);
 
-  const refreshBtn = el("button", "gf-btn", "Atualizar");
+  const refreshBtn = el("button", "fd-icon-circle fd-icon-circle-flat");
   refreshBtn.type = "button";
+  refreshBtn.title = "Atualizar";
+  refreshBtn.setAttribute("aria-label", "Atualizar");
+  refreshBtn.append(ICONS.refresh());
   refreshBtn.onclick = async () => {
     const res = await app.callServerTool({
       name: "app_list_library",
@@ -711,14 +820,17 @@ function renderLibrary(data: LibraryPayload) {
       renderLibrary(res.structuredContent as unknown as LibraryPayload);
     }
   };
-  toolbar.append(refreshBtn);
-  card.append(toolbar);
+  right.append(refreshBtn);
+  top.append(right);
+  shell.append(top);
 
+  const wrap = el("div", "fd-grid-wrap");
   const visible = data.items.filter((i) => libraryFilter === "all" || i.kind === libraryFilter);
   if (visible.length === 0) {
-    card.append(el("div", "gf-empty", "Nenhuma mídia nesta categoria ainda. Peça uma imagem ou vídeo no chat!"));
+    wrap.append(el("div", "fd-empty", "Nenhum item nesta categoria."));
   } else {
-    const grid = el("div", "gf-grid");
+    const countClass = visible.length === 3 ? "fd-count-3" : visible.length === 2 ? "fd-count-2" : "";
+    const grid = el("div", `fd-grid ${countClass}`.trim());
     for (const item of visible) {
       grid.append(
         createMediaTile(item, true, async () => {
@@ -732,11 +844,13 @@ function renderLibrary(data: LibraryPayload) {
         }),
       );
     }
-    card.append(grid);
+    wrap.append(grid);
   }
+  shell.append(wrap);
 
   if (data.nextCursor && currentLibrary) {
-    const moreBtn = el("button", "gf-btn", "Carregar mais");
+    const moreWrap = el("div", "fd-more-wrap");
+    const moreBtn = el("button", "fd-btn", "Carregar mais");
     moreBtn.type = "button";
     moreBtn.onclick = async () => {
       const res = await app.callServerTool({
@@ -751,10 +865,11 @@ function renderLibrary(data: LibraryPayload) {
         });
       }
     };
-    card.append(moreBtn);
+    moreWrap.append(moreBtn);
+    shell.append(moreWrap);
   }
 
-  root.append(card);
+  root.append(shell);
 }
 
 function renderPayload(payload: ViewPayload | undefined) {
@@ -763,20 +878,11 @@ function renderPayload(payload: ViewPayload | undefined) {
     return;
   }
   switch (payload.kind) {
-    case "status":
-      renderStatus(payload);
-      break;
-    case "gallery":
-      renderGallery(payload);
-      break;
-    case "job":
-      renderJob(payload);
-      break;
-    case "library":
-      renderLibrary(payload);
-      break;
-    default:
-      renderLoading();
+    case "status": renderStatus(payload); break;
+    case "gallery": renderGallery(payload); break;
+    case "job": renderJob(payload); break;
+    case "library": renderLibrary(payload); break;
+    default: renderLoading();
   }
 }
 
@@ -788,7 +894,6 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !lightbox.hidden) closeLightbox();
 });
 
-// Register all handlers BEFORE app.connect() so no notification is missed.
 app.ontoolinput = ({ arguments: args }) => {
   const prompt = typeof (args as { prompt?: unknown })?.prompt === "string"
     ? (args as { prompt: string }).prompt
@@ -802,7 +907,7 @@ app.ontoolresult = (result) => {
 
 app.ontoolcancelled = () => {
   clearTimers();
-  root.replaceChildren(el("div", "gf-callout gf-callout-warn", "Execução cancelada."));
+  root.replaceChildren(el("div", "fd-notice fd-notice-warn", "Execução cancelada."));
 };
 
 app.onhostcontextchanged = (ctx) => {

@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "gemflow": {
+    "flowdeck": {
       "command": "node",
       "args": ["E:\\GemFlow\\dist\\server.js"],
       "env": {
-        "GEMFLOW_HOME": "E:\\GemFlow-data"
+        "FLOWDECK_HOME": "E:\\FlowDeck-data"
       }
     }
   }

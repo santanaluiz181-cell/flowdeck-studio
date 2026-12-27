@@ -48,7 +48,7 @@ export class BackendRegistry {
       return this.backends.gemini_api;
     }
     throw new Error(
-      "No active generation backend found. Call gemflow_login to sign in to Google Flow, set GEMINI_API_KEY, or pass backend='mock' to test the UI with 0 credits.",
+      "No active generation backend found. Call flowdeck_login to sign in to Google Flow, set GEMINI_API_KEY, or pass backend='mock' to test the UI with 0 credits.",
     );
   }
 

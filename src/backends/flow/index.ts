@@ -34,7 +34,7 @@ export class FlowBackend implements GenerationBackend {
       available: true,
       loggedIn: false,
       credits: null,
-      reason: "Flow browser driver ready for Phase 2 connection. Run gemflow_login to sign in.",
+      reason: "Driver pronto para Fase 2. Use flowdeck_login para conectar.",
     };
   }
 
