@@ -132,12 +132,6 @@ export async function ensureEnglish(page: Page): Promise<void> {
   }
 }
 
-export async function disconnectCachedBrowsers(): Promise<void> {
-  const all = Array.from(cachedBrowsers.values());
-  cachedBrowsers.clear();
-  await Promise.all(all.map((b) => b.close().catch(() => undefined)));
-}
-
 export async function getFlowPage(
   config: FlowDeckConfig,
   opts: { launchIfClosed?: boolean; bringToFront?: boolean } = {},
