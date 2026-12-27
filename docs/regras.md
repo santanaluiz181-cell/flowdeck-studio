@@ -20,8 +20,11 @@ Direção de arte travada a partir dos mascotes **Klak** & **Pisca** (giz de cer
 - **Corpo:** `Space Grotesk` (`400`, `500`, `700`) — fallbacks: `system-ui, sans-serif`
 - **Código / CLI:** `JetBrains Mono` (`400`, `600`) — fallbacks: `ui-monospace, monospace`
 
-## 4. Movimento (Stop-Motion 3 FPS)
+## 4. Movimento (Stop-Motion 3 FPS + `/reanimate`)
 - Transições e hover de mascotes/botões usam `steps(3)` para conversar diretamente com o ritmo 3 FPS de `klak-blink.gif` e `pisca-dance.gif`.
+- **RoughNotation (`roughnotation.com`):** `@keyframes rough-notation-dash` (`stroke-dashoffset` → `0`, `ease-out forwards`) com duração proporcional por segmento somando `800ms` por anotação (`0–800ms` marca-texto amarelo 2 passadas no eyebrow, `800–1600ms` sublinhado vermelho 2 passadas em "Google Flow"). Setas de `#como-funciona`, ênfase de `#seguranca` e sublinhado de `#sem-ai-slop` disparam via `IntersectionObserver` (`threshold: 0.25`).
+- **PaperCSS (`getpapercss.com`):** `.paper-press` aplica `transition: transform 235ms ease-in-out, box-shadow 235ms ease-in-out`, pressionando `translate3d(0, 0, 0)` → `translate3d(0, 2px, 0)` e fechando a sombra (`15px 28px 25px -18px` → `2px 8px 8px -5px`).
+- **Parallax sutil (desktop `>900px`):** `Klak` (`-0.06 * scrollY`, clamp `±18px`) e `Pisca` (`+0.08 * scrollY`, clamp `±22px`) via `--scroll-y` em `requestAnimationFrame`.
 - Tudo respeita `@media (prefers-reduced-motion: reduce)`.
 
 ## 5. Mapa Estrutural (ASCII)
@@ -50,6 +53,9 @@ Direção de arte travada a partir dos mascotes **Klak** & **Pisca** (giz de cer
   CARIMBO DE SEGURANÇA (giz vermelho)
     Sem token reCAPTCHA · Sem RPC privada · Credit guard travado (5 img / 20 vid)
 -------------------------------------------------------------------------------
+  CALLOUT /human-craft-frontend (fita crepe + botão giz vermelho)
+    Quer fazer sites sem AI slop? -> GitHub santanaluiz181-cell/human-craft-frontend
+-------------------------------------------------------------------------------
   RODAPÉ FOLHA RASGADA
-    Licença MIT · NOTICE · DISCLAIMER · 404.html · Repositório GitHub
+    /human-craft-frontend · Licença MIT · NOTICE · DISCLAIMER · 404.html · GitHub
 ```

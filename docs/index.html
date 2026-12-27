@@ -50,19 +50,56 @@
         <div class="hero-copy">
           <p class="eyebrow">
             <span class="marker-pill">MCP App + CLI</span>
-            <span>feito pra usar de verdade</span>
+            <span class="rough-highlight-wrap" data-rough-group="hero" data-rough-delay="0" data-rough-dur="800">
+              <svg class="rough-highlight-svg" viewBox="0 0 210 34" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  class="rough-path"
+                  d="M4 17 C60 15, 136 16, 206 15"
+                  fill="none"
+                  stroke="rgba(246, 210, 88, 0.72)"
+                  stroke-width="24"
+                  stroke-linecap="round"
+                />
+                <path
+                  class="rough-path"
+                  d="M204 19 C140 21, 66 19, 6 20"
+                  fill="none"
+                  stroke="rgba(246, 210, 88, 0.54)"
+                  stroke-width="22"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="rough-highlight-text">feito pra usar de verdade</span>
+            </span>
           </p>
 
           <h1 id="hero-title" class="hero-title">
             Gera imagem e vídeo do
             <span class="scribble-wrap">
               Google Flow
-              <svg class="scribble-underline" viewBox="0 0 260 18" preserveAspectRatio="none" aria-hidden="true">
+              <svg
+                class="scribble-underline"
+                viewBox="0 0 260 22"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                data-rough-group="hero"
+                data-rough-delay="800"
+                data-rough-dur="800"
+              >
                 <path
-                  d="M3 12 C48 4, 92 15, 142 7 C185 1, 224 14, 257 8"
+                  class="rough-path"
+                  d="M3 12 C52 5, 108 16, 158 8 C196 3, 228 13, 257 9"
                   fill="none"
                   stroke="#D93829"
-                  stroke-width="4.5"
+                  stroke-width="4.4"
+                  stroke-linecap="round"
+                />
+                <path
+                  class="rough-path"
+                  d="M255 15 C208 11, 148 20, 96 13 C52 9, 24 17, 6 15"
+                  fill="none"
+                  stroke="#D93829"
+                  stroke-width="3.2"
                   stroke-linecap="round"
                 />
               </svg>
@@ -91,7 +128,7 @@
             <a href="#instalar" class="btn-crayon">Instalar no meu cliente</a>
             <a
               href="https://github.com/santanaluiz181-cell/flowdeck-studio"
-              class="btn-ink-outline"
+              class="btn-ink-outline paper-press"
               target="_blank"
               rel="noreferrer"
               >Ver código no GitHub</a
@@ -206,39 +243,39 @@
       </section>
 
       <!-- COMO FUNCIONA (3 PASSOS COM SETAS TORTAS) -->
-      <section id="como-funciona" class="section-block" aria-labelledby="steps-title">
+      <section id="como-funciona" class="section-block" aria-labelledby="steps-title" data-rough-reveal="steps">
         <div class="section-head">
           <h2 id="steps-title">Como funciona na prática</h2>
         </div>
 
         <ol class="steps-row">
-          <li class="step-note step-tilt-1">
+          <li class="step-note step-tilt-1 paper-press">
             <span class="step-num">1</span>
             <h3>Cola o MCP</h3>
             <p>Adiciona o bloco acima no cliente e reinicia o servidor MCP. Nada de build manual.</p>
           </li>
 
           <li class="step-arrow" aria-hidden="true">
-            <svg viewBox="0 0 64 28">
-              <path d="M4 16 C22 5, 42 23, 58 12" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" />
-              <path d="M49 9 L59 12 L53 21" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <svg viewBox="0 0 64 28" data-rough-group="steps" data-rough-delay="120" data-rough-dur="620">
+              <path class="rough-path" d="M4 16 C22 5, 42 23, 58 12" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" />
+              <path class="rough-path" d="M49 9 L59 12 L53 21" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </li>
 
-          <li class="step-note step-tilt-2">
+          <li class="step-note step-tilt-2 paper-press">
             <span class="step-num">2</span>
             <h3>Loga no Chrome</h3>
             <p>Roda <code>npx -y flowdeck-studio login</code>. Ele abre um Chrome separado com perfil só do FlowDeck.</p>
           </li>
 
           <li class="step-arrow" aria-hidden="true">
-            <svg viewBox="0 0 64 28">
-              <path d="M4 12 C20 24, 44 4, 58 15" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" />
-              <path d="M51 8 L59 15 L49 20" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <svg viewBox="0 0 64 28" data-rough-group="steps" data-rough-delay="540" data-rough-dur="620">
+              <path class="rough-path" d="M4 12 C20 24, 44 4, 58 15" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" />
+              <path class="rough-path" d="M51 8 L59 15 L49 20" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </li>
 
-          <li class="step-note step-tilt-3">
+          <li class="step-note step-tilt-3 paper-press">
             <span class="step-num">3</span>
             <h3>Gera na conversa</h3>
             <p>Pede imagem ou vídeo no chat. O card inline mostra galeria, progresso e player direto ali.</p>
@@ -253,7 +290,7 @@
         </div>
 
         <div class="ledger-grid">
-          <article class="ruled-sheet">
+          <article class="ruled-sheet paper-press">
             <span class="tape tape-corner-l" aria-hidden="true"></span>
             <h3>3 backends intercambiáveis</h3>
             <dl class="ledger-list">
@@ -272,7 +309,7 @@
             </dl>
           </article>
 
-          <article class="ruled-sheet sheet-tilt">
+          <article class="ruled-sheet sheet-tilt paper-press">
             <span class="tape tape-corner-r" aria-hidden="true"></span>
             <h3>6 tools para o modelo</h3>
             <ul class="tool-list">
@@ -289,10 +326,26 @@
       </section>
 
       <!-- CARIMBO DE SEGURANÇA -->
-      <section id="seguranca" class="section-block" aria-labelledby="safety-title">
+      <section id="seguranca" class="section-block" aria-labelledby="safety-title" data-rough-reveal="safety">
         <div class="safety-stamp">
           <span class="stamp-badge">TESTADO NO SAFETY.TEST.TS</span>
-          <h2 id="safety-title">Travas reais, não promessa de README</h2>
+          <h2 id="safety-title">
+            <span class="scribble-wrap">
+              Travas reais
+              <svg
+                class="scribble-underline scribble-underline-sm"
+                viewBox="0 0 210 18"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                data-rough-group="safety"
+                data-rough-delay="100"
+                data-rough-dur="800"
+              >
+                <path class="rough-path" d="M3 10 C54 4, 118 14, 207 7" fill="none" stroke="#D93829" stroke-width="4" stroke-linecap="round" />
+                <path class="rough-path" d="M205 13 C140 9, 68 16, 6 12" fill="none" stroke="#D93829" stroke-width="2.8" stroke-linecap="round" />
+              </svg>
+            </span>, não promessa de README
+          </h2>
           <div class="safety-cols">
             <p><strong>100% clique na UI.</strong> Sem mint de token reCAPTCHA e sem chamar RPC privada (<code>aisandbox</code> / <code>batchexecute</code>). O teste estático quebra o build se alguém tentar colocar isso em <code>src/</code>.</p>
             <p><strong>Credit Guard antes de gerar.</strong> Lê a cotação exibida no Flow e aborta se passar de <code>max_credits</code> (padrão <code>5</code> imagem / <code>20</code> vídeo) ou se não conseguir ler o valor.</p>
@@ -300,12 +353,60 @@
           </div>
         </div>
       </section>
+
+      <!-- CALLOUT DA SKILL HUMAN-CRAFT-FRONTEND -->
+      <section id="sem-ai-slop" class="section-block" aria-labelledby="skill-cta-title" data-rough-reveal="skill">
+        <div class="skill-callout">
+          <span class="tape tape-top" aria-hidden="true"></span>
+          <p class="eyebrow">
+            <span class="marker-pill">SEM AI SLOP</span>
+            <span>skill aberta no GitHub</span>
+          </p>
+          <h2 id="skill-cta-title">
+            Quer fazer sites
+            <span class="scribble-wrap">
+              sem AI slop
+              <svg
+                class="scribble-underline scribble-underline-sm"
+                viewBox="0 0 210 18"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                data-rough-group="skill"
+                data-rough-delay="100"
+                data-rough-dur="800"
+              >
+                <path class="rough-path" d="M4 11 C62 3, 128 15, 206 8" fill="none" stroke="#D93829" stroke-width="4" stroke-linecap="round" />
+                <path class="rough-path" d="M204 14 C138 10, 74 17, 6 13" fill="none" stroke="#D93829" stroke-width="2.8" stroke-linecap="round" />
+              </svg>
+            </span>?
+          </h2>
+          <p class="skill-callout-copy">
+            Essa página foi desenhada sem cara de template genérico de IA — usando nossa skill aberta
+            com 5 portões obrigatórios, referências curadas e revisão visual real.
+          </p>
+          <a
+            class="btn-crayon paper-press skill-cta-btn"
+            href="https://github.com/santanaluiz181-cell/human-craft-frontend"
+            target="_blank"
+            rel="noreferrer"
+            >Usar a skill /human-craft-frontend clicando aqui ↗</a
+          >
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <p class="footer-brand">
-          <strong>FlowDeck</strong> (<code>flowdeck-studio</code>) · feito sem AI slop · licença MIT
+          <strong>FlowDeck</strong> (<code>flowdeck-studio</code>) · feito sem AI slop com
+          <a
+            class="footer-skill-link"
+            href="https://github.com/santanaluiz181-cell/human-craft-frontend"
+            target="_blank"
+            rel="noreferrer"
+            >/human-craft-frontend</a
+          >
+          · licença MIT
         </p>
         <nav class="footer-links" aria-label="Links do rodapé">
           <a href="https://github.com/santanaluiz181-cell/flowdeck-studio" target="_blank" rel="noreferrer">GitHub</a>
