@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "flowdeck": {
+      "command": "npx",
+      "args": ["-y", "flowdeck-studio"],
+      "env": {
+        "FLOWDECK_HOME": "~/.flowdeck"
+      }
+    }
+  }
+}

@@ -14,7 +14,18 @@
     "README.md",
     "LICENSE",
     "NOTICE.md",
-    "DISCLAIMER.md"
+    "DISCLAIMER.md",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "mcp",
+    "mcp-app",
+    "google-flow",
+    "veo",
+    "nano-banana",
+    "gemini",
+    "video-generation",
+    "image-generation"
   ],
   "engines": {
     "node": ">=20.11.0"
