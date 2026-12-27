@@ -331,6 +331,21 @@ export const FLOW_SELECTORS = {
       },
     ],
   },
+  downloadButton: {
+    description: "Direct download icon button on hovered media tile",
+    scope: "project",
+    required: false,
+    strategies: [
+      {
+        label: 'css button[aria-label="Download"]',
+        build: (r) => r.locator('button[aria-label="Download"]'),
+      },
+      {
+        label: 'role=button[name="Download"]',
+        build: (r) => r.getByRole("button", { name: "Download", exact: true }),
+      },
+    ],
+  },
   moreOptions: {
     description: "Tile overflow menu button",
     scope: "project",

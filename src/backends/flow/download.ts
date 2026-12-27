@@ -6,43 +6,21 @@ import { ensureDir } from "../../config.js";
 import { locateFirst } from "./selectors.js";
 import { checkForChallenge, scrollToTop } from "./session.js";
 
+import { detectMediaFormat, fallbackVideoThumb } from "../media-format.js";
+
+export { detectMediaFormat, fallbackVideoThumb };
+
 const POLICY_RE = /polic|violat|prominent|safety|not allowed|guideline/i;
 
-export function detectMediaFormat(buf: Buffer): { ext: string; mimeType: string } {
-  if (buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
-    return { ext: ".png", mimeType: "image/png" };
-  }
-  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
-    return { ext: ".jpg", mimeType: "image/jpeg" };
-  }
-  if (
-    buf.length >= 12 &&
-    buf.subarray(0, 4).toString("ascii") === "RIFF" &&
-    buf.subarray(8, 12).toString("ascii") === "WEBP"
-  ) {
-    return { ext: ".webp", mimeType: "image/webp" };
-  }
-  if (buf.length >= 12 && buf.subarray(4, 8).toString("ascii") === "ftyp") {
-    return { ext: ".mp4", mimeType: "video/mp4" };
-  }
-  if (buf.length >= 6 && buf.subarray(0, 4).toString("ascii") === "GIF8") {
-    return { ext: ".gif", mimeType: "image/gif" };
-  }
-  return { ext: ".bin", mimeType: "application/octet-stream" };
-}
-
-export async function setDownloadDir(page: Page, downloadDir: string): Promise<void> {
+export async function setDownloadDir(page: Page, downloadDir: string) {
   ensureDir(downloadDir);
   const cdp = await page.context().newCDPSession(page);
-  try {
-    await cdp.send("Browser.setDownloadBehavior", {
-      behavior: "allowAndName",
-      downloadPath: downloadDir,
-      eventsEnabled: true,
-    });
-  } finally {
-    await cdp.detach().catch(() => undefined);
-  }
+  await cdp.send("Browser.setDownloadBehavior", {
+    behavior: "allowAndName",
+    downloadPath: downloadDir,
+    eventsEnabled: true,
+  });
+  return cdp;
 }
 
 export async function uploadLocalAsset(
@@ -345,62 +323,67 @@ export async function downloadTileBuffer(
   info: TileInfo,
 ): Promise<{ buffer: Buffer; ext: string; mimeType: string }> {
   const downloadDir = path.join(config.homeDir, "downloads");
-  await setDownloadDir(page, downloadDir);
-  await scrollToTop(page);
-  await page.waitForTimeout(1500);
+  // Keep CDP session attached for the entire download; detaching reverts Browser.setDownloadBehavior in Chrome.
+  const cdp = await setDownloadDir(page, downloadDir);
+  try {
+    await scrollToTop(page);
+    await page.waitForTimeout(800);
 
-  const tile = findTileLocator(page, info);
-  await tile.waitFor({ state: "visible", timeout: 15_000 });
+    const tile = findTileLocator(page, info);
+    await tile.waitFor({ state: "visible", timeout: 15_000 });
 
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const before = listFiles(downloadDir);
-    await hoverTile(page, tile);
-    const more = await locateFirst(tile, "moreOptions", { timeoutMs: 1500 });
-    if (more) {
-      await more.locator.click();
-    } else {
-      await tile.click({ button: "right" });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const before = listFiles(downloadDir);
+      await hoverTile(page, tile);
+
+      // Prefer the direct Download button shown on hovered tiles (triggers instant download on current Flow UI).
+      const directDl = await locateFirst(tile, "downloadButton", { timeoutMs: 800 });
+      if (directDl) {
+        await directDl.locator.click().catch(() => undefined);
+      } else {
+        const more = await locateFirst(tile, "moreOptions", { timeoutMs: 1500 });
+        if (more) {
+          await more.locator.click();
+        } else {
+          await tile.click({ button: "right" });
+        }
+        await page.waitForTimeout(300);
+
+        const dlItem = await locateFirst(page, "downloadMenuItem", { timeoutMs: 2500 });
+        if (!dlItem) {
+          await page.keyboard.press("Escape").catch(() => undefined);
+          await page.waitForTimeout(400);
+          continue;
+        }
+        await dlItem.locator.click();
+        await page.waitForTimeout(350);
+
+        const original = page.getByRole("menuitem", { name: /original/i }).first();
+        if (await original.isVisible().catch(() => false)) {
+          await original.click();
+        }
+      }
+
+      try {
+        const filePath = await waitForNewDownloadedFile(
+          downloadDir,
+          before,
+          info.kind === "video" ? 600_000 : 120_000,
+        );
+        const buffer = await fs.promises.readFile(filePath);
+        await fs.promises.unlink(filePath).catch(() => undefined);
+        await page.keyboard.press("Escape").catch(() => undefined);
+        const fmt = detectMediaFormat(buffer);
+        return { buffer, ...fmt };
+      } catch {
+        await page.keyboard.press("Escape").catch(() => undefined);
+        await scrollToTop(page);
+      }
     }
-    await page.waitForTimeout(300);
-
-    const dlItem = await locateFirst(page, "downloadMenuItem", { timeoutMs: 2500 });
-    if (!dlItem) {
-      await page.keyboard.press("Escape").catch(() => undefined);
-      await page.waitForTimeout(400);
-      continue;
-    }
-    await dlItem.locator.click();
-    await page.waitForTimeout(350);
-
-    const original = page.getByRole("menuitem", { name: /original/i }).first();
-    if (await original.isVisible().catch(() => false)) {
-      await original.click();
-    }
-
-    try {
-      const filePath = await waitForNewDownloadedFile(
-        downloadDir,
-        before,
-        info.kind === "video" ? 600_000 : 180_000,
-      );
-      const buffer = await fs.promises.readFile(filePath);
-      await fs.promises.unlink(filePath).catch(() => undefined);
-      await page.keyboard.press("Escape").catch(() => undefined);
-      const fmt = detectMediaFormat(buffer);
-      return { buffer, ...fmt };
-    } catch {
-      await page.keyboard.press("Escape").catch(() => undefined);
-      await scrollToTop(page);
-    }
+    throw new Error(`Failed to download ${info.kind} (${info.id}) from Google Flow after 3 attempts.`);
+  } finally {
+    await cdp.detach().catch(() => undefined);
   }
-  throw new Error(`Failed to download ${info.kind} (${info.id}) from Google Flow after 3 attempts.`);
-}
-
-function fallbackVideoThumb(aspect: string): string {
-  const w = aspect === "9:16" ? 270 : 480;
-  const h = aspect === "9:16" ? 480 : 270;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#161718"/><circle cx="${w / 2}" cy="${h / 2}" r="28" fill="#252628" stroke="rgba(255,255,255,0.22)"/><polygon points="${w / 2 - 7},${h / 2 - 11} ${w / 2 - 7},${h / 2 + 11} ${w / 2 + 12},${h / 2}" fill="#fff"/></svg>`;
-  return `data:image/svg+xml;base64,${Buffer.from(svg, "utf8").toString("base64")}`;
 }
 
 export async function makeThumbnailDataUri(
